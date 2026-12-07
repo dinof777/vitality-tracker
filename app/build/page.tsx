@@ -1,31 +1,73 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { SAMPLE_EXERCISES } from '@/lib/exercises';
 import ExerciseThumb from '@/components/workout/ExerciseThumb';
 import ExerciseFilterPicker, { type PickerItem } from '@/components/workout/ExerciseFilterPicker';
 import { familyOf } from '@/lib/movement-families';
 import { loadProfile } from '@/lib/profile';
 import { EQUIPMENT_LABEL } from '@/lib/exercises';
+import { TAG_BY_ID } from '@/lib/tags';
+import { createRoutine, saveRoutineExercises } from '@/lib/routines';
 import type { Equipment } from '@/lib/database.types';
 
-// Build your own session: search the whole library, filter by goal/stage/pattern
-// or equipment, order the moves, then run it. Same session engine as a generated
-// workout — /workout/active takes the exercise ids.
-export default function BuildYourOwn() {
+// Build your own session: search the whole library, filter by goal/stage/pattern/
+// area or equipment, order the exercises, then run it OR save it as a routine.
+// Same session engine as a generated workout — /workout/active takes the ids.
+//
+// Pre-applied focus: arriving with `?tags=physical-therapy,shoulder` (e.g. from
+// the Physical Therapy collection's "Build a routine" button) seeds the picker's
+// filters so you land already narrowed to the body area you picked. `?title=`
+// pre-names the routine.
+function BuildYourOwnInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialTags = useMemo(
+    () => (searchParams.get('tags') ?? '').split(',').map((t) => t.trim()).filter((t) => TAG_BY_ID[t]),
+    [searchParams],
+  );
+  const initialMuscles = useMemo(
+    () => (searchParams.get('muscle') ?? '').split(',').map((m) => m.trim()).filter(Boolean),
+    [searchParams],
+  );
+  const presetTitle = searchParams.get('title')?.trim() || '';
+  const hasPreset = initialTags.length + initialMuscles.length > 0;
+
   const [picked, setPicked] = useState<string[]>([]);
   // Default to the equipment in your profile — with a way out, since you might be
-  // somewhere with different equipment today.
+  // somewhere with different equipment today. A pre-set focus (e.g. a rehab area)
+  // starts on the full library: you came to focus on a category, not to also be
+  // silently narrowed by whatever equipment your profile happens to list.
   const [myGear, setMyGear] = useState<Equipment[] | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(hasPreset);
+
+  // Save-as-routine: reveal a name field, then create + populate the routine.
+  const [naming, setNaming] = useState(false);
+  const [routineName, setRoutineName] = useState(presetTitle);
+  const [savingRoutine, setSavingRoutine] = useState(false);
 
   useEffect(() => {
     const p = loadProfile();
     setMyGear(p?.equipment?.length ? p.equipment : null);
   }, []);
+
+  const saveRoutine = async () => {
+    const name = routineName.trim();
+    if (picked.length === 0 || !name || savingRoutine) return;
+    setSavingRoutine(true);
+    const routine = await createRoutine(name, null);
+    if (!routine) {
+      setSavingRoutine(false);
+      return;
+    }
+    await saveRoutineExercises(
+      routine.id,
+      picked.map((exerciseId) => ({ exerciseId, sets: 3, reps: '8-12', tempo: '3-1-1' })),
+    );
+    router.push(`/routines/${routine.id}`);
+  };
 
   const byId = useMemo(() => new Map(SAMPLE_EXERCISES.map((e) => [e.id, e])), []);
   const pickedIds = useMemo(() => new Set(picked), [picked]);
@@ -68,15 +110,19 @@ export default function BuildYourOwn() {
   };
 
   return (
-    <main className="shell min-h-dvh px-4 pb-32 pt-8">
+    <main className="shell min-h-dvh px-4 pb-44 pt-8">
       <Link href="/" className="text-caption text-text-muted">
         ← Home
       </Link>
       <header className="mb-5 mt-2">
         <p className="text-label text-accent">BUILD YOUR OWN</p>
-        <h1 className="text-h1 text-text-primary">Pick your exercises</h1>
+        <h1 className="text-h1 text-text-primary">
+          {presetTitle ? presetTitle : 'Pick your exercises'}
+        </h1>
         <p className="text-body text-text-muted">
-          Search the full library, filter by what you&rsquo;re working on, and run it.
+          {hasPreset
+            ? 'Filtered to your focus below — add a body area or clear it to widen. Run it or save it as a routine.'
+            : 'Search the library, filter by what you’re working on, then run it or save it as a routine.'}
         </p>
       </header>
 
@@ -136,26 +182,72 @@ export default function BuildYourOwn() {
               : `Your equipment: ${myGear.map((e) => EQUIPMENT_LABEL[e]).join(', ')}.`}
           </p>
         )}
-        <ExerciseFilterPicker items={items} pickedIds={pickedIds} onToggle={toggle} />
+        <ExerciseFilterPicker
+          items={items}
+          pickedIds={pickedIds}
+          onToggle={toggle}
+          initialTags={initialTags}
+          initialMuscles={initialMuscles}
+        />
       </section>
 
-      {/* Sticky start bar */}
+      {/* Sticky action bar — run it now, or save the selection as a reusable
+          routine. bottom-16 clears the global bottom tab bar (same pattern as
+          the routine detail page's Start button). */}
       {picked.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background/95 p-4 backdrop-blur">
-          <div className="shell flex items-center gap-3">
-            <button type="button" onClick={() => setPicked([])} className="shrink-0 text-caption text-text-faint">
-              Clear
-            </button>
-            <button
-              type="button"
-              onClick={start}
-              className="flex h-14 flex-1 items-center justify-center rounded-md bg-accent text-label text-on-accent active:scale-[0.98]"
-            >
-              START — {picked.length} EXERCISE{picked.length === 1 ? '' : 'S'}
-            </button>
+        <div className="fixed inset-x-0 bottom-16 border-t border-border bg-background/95 p-4 backdrop-blur">
+          <div className="shell space-y-2">
+            {naming && (
+              <div className="flex gap-2">
+                <input
+                  autoFocus
+                  value={routineName}
+                  onChange={(e) => setRoutineName(e.target.value)}
+                  placeholder="Name this routine"
+                  className="h-11 min-w-0 flex-1 rounded-md border border-border bg-surface px-3 text-body text-text-primary placeholder:text-text-faint"
+                />
+                <button
+                  type="button"
+                  onClick={saveRoutine}
+                  disabled={savingRoutine || !routineName.trim()}
+                  className="h-11 shrink-0 rounded-md bg-accent px-4 text-label text-on-accent disabled:opacity-50"
+                >
+                  {savingRoutine ? 'SAVING…' : 'SAVE'}
+                </button>
+              </div>
+            )}
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => setPicked([])} className="shrink-0 text-caption text-text-faint">
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setNaming((v) => !v)}
+                className="h-14 shrink-0 rounded-md border border-border px-4 text-label text-text-primary active:bg-surface"
+              >
+                {naming ? 'Cancel' : 'Save as routine'}
+              </button>
+              <button
+                type="button"
+                onClick={start}
+                className="flex h-14 flex-1 items-center justify-center rounded-md bg-accent text-label text-on-accent active:scale-[0.98]"
+              >
+                START — {picked.length} EXERCISE{picked.length === 1 ? '' : 'S'}
+              </button>
+            </div>
           </div>
         </div>
       )}
     </main>
+  );
+}
+
+// useSearchParams needs a Suspense boundary in the App Router, or static
+// generation of this route fails the build.
+export default function BuildYourOwn() {
+  return (
+    <Suspense fallback={<main className="shell min-h-dvh px-4 pt-8" />}>
+      <BuildYourOwnInner />
+    </Suspense>
   );
 }

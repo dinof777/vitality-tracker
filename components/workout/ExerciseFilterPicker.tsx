@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Equipment } from '@/lib/database.types';
 import { EQUIPMENT_LABEL } from '@/lib/exercises';
 import { TAG_BY_ID, tagsInCategory, filterByFacets, type TagCategory } from '@/lib/tags';
-import { TAG_CATEGORIES, TAG_CATEGORY_LABEL } from '@/lib/vocabulary';
+import { FILTER_TAG_CATEGORIES, TAG_CATEGORY_LABEL } from '@/lib/vocabulary';
 import ExerciseThumb from './ExerciseThumb';
 
 export interface PickerItem {
@@ -25,22 +25,35 @@ interface Props {
   items: PickerItem[];
   pickedIds: Set<string>;
   onToggle: (id: string) => void;
+  /** Tag ids applied before the user touches anything — e.g. arriving from the
+   *  Physical Therapy collection with `physical-therapy` (+ a body area) set. */
+  initialTags?: string[];
+  /** Muscle groups applied up front, same idea. */
+  initialMuscles?: string[];
 }
 
-const CATEGORIES: Array<{ id: TagCategory; label: string }> = TAG_CATEGORIES.map((id) => ({
+const CATEGORIES: Array<{ id: TagCategory; label: string }> = FILTER_TAG_CATEGORIES.map((id) => ({
   id,
   label: TAG_CATEGORY_LABEL[id],
 }));
 
 // Search + tag/equipment filters over an exercise list. Shared by the gym builder
 // and the personal builder so the filtering behaves identically in both.
-export default function ExerciseFilterPicker({ items, pickedIds, onToggle }: Props) {
+export default function ExerciseFilterPicker({
+  items,
+  pickedIds,
+  onToggle,
+  initialTags = [],
+  initialMuscles = [],
+}: Props) {
   const [q, setQ] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>(initialTags);
   const [equip, setEquip] = useState<string[]>([]);
-  const [muscles, setMuscles] = useState<string[]>([]);
+  const [muscles, setMuscles] = useState<string[]>(initialMuscles);
   const [openFamily, setOpenFamily] = useState<string | null>(null);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  // Open the filter panel up front when something's already applied, so the
+  // pre-set focus is visible and removable rather than a silent narrowing.
+  const [filtersOpen, setFiltersOpen] = useState(initialTags.length + initialMuscles.length > 0);
 
   // Only offer tags/equipment this list actually contains.
   const tagGroups = useMemo(() => {
