@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { Equipment } from '@/lib/database.types';
 import { EQUIPMENT_LABEL } from '@/lib/exercises';
-import { tagsInCategory, type FacetFilterable, type TagCategory } from '@/lib/tags';
+import { tagsInCategory, type FacetFilterable, type FacetMode, type TagCategory } from '@/lib/tags';
 import { FILTER_TAG_CATEGORIES, TAG_CATEGORY_LABEL } from '@/lib/vocabulary';
 
 // The one filter brain: search + collapsible tag/muscle/equipment chips, shared
@@ -18,9 +18,11 @@ export interface FacetValue {
   equip: string[];
   muscles: string[];
   open: boolean;
+  /** How chips combine — 'or' widens, 'and' narrows across categories. */
+  mode: FacetMode;
 }
 
-export const EMPTY_FACETS: FacetValue = { q: '', tags: [], equip: [], muscles: [], open: false };
+export const EMPTY_FACETS: FacetValue = { q: '', tags: [], equip: [], muscles: [], open: false, mode: 'or' };
 
 const CATEGORIES: Array<{ id: TagCategory; label: string }> = FILTER_TAG_CATEGORIES.map((id) => ({
   id,
@@ -44,7 +46,7 @@ export default function ExerciseFacetFilters({
   /** Optional extra note after the count, e.g. "· 12 entries" for family rows. */
   entriesNote?: string;
 }) {
-  const { q, tags, equip, muscles, open } = value;
+  const { q, tags, equip, muscles, open, mode } = value;
 
   // Only offer tags/equipment/muscles this list actually contains.
   const tagGroups = useMemo(() => {
@@ -96,6 +98,34 @@ export default function ExerciseFacetFilters({
 
       {open && (
         <div className="mb-3 rounded-lg border border-border bg-surface p-3">
+          {/* How chips combine. Any = OR (widen), All = AND across categories (narrow). */}
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="text-[0.65rem] font-semibold tracking-wide text-text-faint">MATCH</span>
+            <div className="flex overflow-hidden rounded-md border border-border" role="group" aria-label="How filters combine">
+              {(['or', 'and'] as const).map((m) => {
+                const on = mode === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => onChange({ mode: m })}
+                    className={`px-3 py-1 text-caption font-semibold transition ${
+                      on ? 'bg-accent text-on-accent' : 'bg-surface text-text-muted'
+                    }`}
+                  >
+                    {m === 'or' ? 'Any' : 'All'}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <p className="mb-3 text-[0.65rem] leading-snug text-text-faint">
+            {mode === 'or'
+              ? 'Any — show exercises matching any chip (adding chips widens).'
+              : 'All — only exercises matching every category you pick (adding a category narrows).'}
+          </p>
+
           {tagGroups.map((group) => (
             <div key={group.id} className="mb-2">
               <p className="mb-1 text-[0.65rem] font-semibold tracking-wide text-text-faint">

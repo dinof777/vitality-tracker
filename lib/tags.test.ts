@@ -187,6 +187,51 @@ describe('movement families', () => {
   });
 });
 
+describe('filterByFacets — mode "and" (classic facets)', () => {
+  it('ORs within a category — two areas/patterns in the same group widen', () => {
+    const only = filterByFacets(SAMPLE_EXERCISES, { tags: ['knee-flexion'], mode: 'and' });
+    const widened = filterByFacets(SAMPLE_EXERCISES, { tags: ['knee-flexion', 'knee-extension'], mode: 'and' });
+    expect(widened.length).toBeGreaterThanOrEqual(only.length);
+    expect(widened.every((e) => hasTag(e, 'knee-flexion') || hasTag(e, 'knee-extension'))).toBe(true);
+  });
+
+  it('ANDs across categories — adding a different-category chip narrows', () => {
+    const goalOnly = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy'], mode: 'and' });
+    const goalAndStage = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy', 'stage-1'], mode: 'and' });
+    expect(goalAndStage.length).toBeLessThan(goalOnly.length);
+    expect(goalAndStage.every((e) => hasTag(e, 'physical-therapy') && hasTag(e, 'stage-1'))).toBe(true);
+  });
+
+  it('combines in-category OR with cross-category AND', () => {
+    const res = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy', 'stage-2', 'stage-3'], mode: 'and' });
+    expect(res.length).toBeGreaterThan(0);
+    expect(res.every((e) => hasTag(e, 'physical-therapy') && (hasTag(e, 'stage-2') || hasTag(e, 'stage-3')))).toBe(true);
+  });
+
+  it('equipment and muscle are each their own AND group', () => {
+    const res = filterByFacets(SAMPLE_EXERCISES, {
+      tags: ['physical-therapy'],
+      equipment: ['stretch', 'tube_band'],
+      mode: 'and',
+    });
+    expect(res.length).toBeGreaterThan(0);
+    expect(res.every((e) => hasTag(e, 'physical-therapy') && ['stretch', 'tube_band'].includes(e.equipment ?? ''))).toBe(
+      true,
+    );
+  });
+
+  it('search still ANDs in "and" mode', () => {
+    const res = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy'], search: 'heel', mode: 'and' });
+    expect(res.every((e) => hasTag(e, 'physical-therapy') && /heel/i.test(e.name))).toBe(true);
+  });
+
+  it('the same selection is wider in "or" than in "and" when chips cross categories', () => {
+    const or = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy', 'stage-1'], mode: 'or' });
+    const and = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy', 'stage-1'], mode: 'and' });
+    expect(or.length).toBeGreaterThan(and.length);
+  });
+});
+
 describe('muscle group facet', () => {
   it('pools into the chip OR — two muscles widen, and a tag chip widens further', () => {
     const quads = filterByFacets(SAMPLE_EXERCISES, { muscleGroups: ['Quads'] });

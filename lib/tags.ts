@@ -105,6 +105,9 @@ export interface FacetFilterable {
   tags?: string[];
 }
 
+/** How selected chips combine. */
+export type FacetMode = 'and' | 'or';
+
 export interface Facets {
   /** Tag ids across any categories. */
   tags?: string[];
@@ -112,35 +115,65 @@ export interface Facets {
   muscleGroups?: string[];
   /** Matches name or muscle group, case-insensitive. */
   search?: string;
+  /** Chip combination — defaults to 'or'. See filterByFacets. */
+  mode?: FacetMode;
 }
 
 /**
- * Faceted filter with OR-by-default chip semantics:
+ * Faceted filter with a chip-combination mode. Search is ALWAYS the one AND —
+ * the text box narrows whatever the chips matched, in either mode.
  *
- *   • OR across **every** selected chip — tags (any category), equipment and
- *     muscle group are pooled, and an item matches if it satisfies ANY one of
- *     them. Adding a chip only ever WIDENS the list. Pick "Knee" + "Shoulder"
- *     + "Stage 1" and you get everything tagged knee, shoulder, OR stage-1 —
- *     not just the movements that are all three.
- *   • Search is the one AND — the text box still narrows whatever the chips
- *     matched, because typing is a deliberate "within these, find…".
+ *   • 'or' (default) — every selected chip (tag of any category, equipment,
+ *     muscle) is pooled, and an item matches if it satisfies ANY one. Adding a
+ *     chip only ever WIDENS the list. "Knee" + "Shoulder" + "Stage 1" returns
+ *     everything tagged knee, shoulder, OR stage-1.
+ *   • 'and' — classic facets: OR **within** a category (two areas still widen),
+ *     AND **across** categories (adding a stage narrows). Equipment and muscle
+ *     group are each their own group, AND-ed in the same way.
+ *
+ * `registry` maps a tag id to its category for 'and' grouping (a gym's own tags
+ * pass their registry); a tag missing from it becomes its own group so it still
+ * filters rather than silently doing nothing.
  */
-export function filterByFacets<T extends FacetFilterable>(list: T[], f: Facets): T[] {
+export function filterByFacets<T extends FacetFilterable>(
+  list: T[],
+  f: Facets,
+  registry: Record<string, { category: TagCategory }> = TAG_BY_ID,
+): T[] {
   const tags = f.tags ?? [];
   const equip = f.equipment ?? [];
   const muscles = f.muscleGroups ?? [];
   const anyChips = tags.length + equip.length + muscles.length > 0;
   const q = f.search?.trim().toLowerCase();
+  const mode = f.mode ?? 'or';
+
+  // AND mode: one predicate per group (each tag category, plus equipment and
+  // muscle), OR-ing inside the group; every group must pass.
+  const andGroups: Array<(item: FacetFilterable) => boolean> = [];
+  if (mode === 'and') {
+    const byCategory = new Map<TagCategory | string, string[]>();
+    for (const id of tags) {
+      const cat: TagCategory | string = registry[id]?.category ?? `unknown:${id}`;
+      byCategory.set(cat, [...(byCategory.get(cat) ?? []), id]);
+    }
+    for (const ids of byCategory.values()) andGroups.push((item) => (item.tags ?? []).some((t) => ids.includes(t)));
+    if (equip.length) andGroups.push((item) => item.equipment != null && equip.includes(item.equipment));
+    if (muscles.length) andGroups.push((item) => item.muscle_group != null && muscles.includes(item.muscle_group));
+  }
 
   return list.filter((item) => {
     if (anyChips) {
-      // OR across the whole chip pool — one match anywhere is enough.
-      const itemTags = item.tags ?? [];
-      const matches =
-        tags.some((t) => itemTags.includes(t)) ||
-        (item.equipment != null && equip.includes(item.equipment)) ||
-        (item.muscle_group != null && muscles.includes(item.muscle_group));
-      if (!matches) return false;
+      if (mode === 'or') {
+        // OR across the whole chip pool — one match anywhere is enough.
+        const itemTags = item.tags ?? [];
+        const matches =
+          tags.some((t) => itemTags.includes(t)) ||
+          (item.equipment != null && equip.includes(item.equipment)) ||
+          (item.muscle_group != null && muscles.includes(item.muscle_group));
+        if (!matches) return false;
+      } else {
+        for (const group of andGroups) if (!group(item)) return false;
+      }
     }
     if (q && !item.name.toLowerCase().includes(q) && !(item.muscle_group ?? '').toLowerCase().includes(q)) return false;
     return true;

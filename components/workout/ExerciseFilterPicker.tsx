@@ -50,13 +50,22 @@ export default function ExerciseFilterPicker({
     // Open the filter panel up front when something's already applied, so the
     // pre-set focus is visible and removable rather than a silent narrowing.
     open: initialTags.length + initialMuscles.length > 0,
+    mode: 'or',
   });
   const [openFamily, setOpenFamily] = useState<string | null>(null);
 
-  // Any selected chip widens (OR); search narrows — see filterByFacets.
+  // Chips combine by the user's Match toggle (Any = OR widens, All = AND narrows);
+  // search always narrows — see filterByFacets.
   const results = useMemo(
-    () => filterByFacets(items, { tags: facets.tags, equipment: facets.equip, muscleGroups: facets.muscles, search: facets.q }),
-    [items, facets.tags, facets.equip, facets.muscles, facets.q],
+    () =>
+      filterByFacets(items, {
+        tags: facets.tags,
+        equipment: facets.equip,
+        muscleGroups: facets.muscles,
+        search: facets.q,
+        mode: facets.mode,
+      }),
+    [items, facets.tags, facets.equip, facets.muscles, facets.q, facets.mode],
   );
 
   // Collapse a family into ONE row when more than one of its variations is in
