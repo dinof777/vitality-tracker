@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import type { Equipment, Exercise } from '@/lib/database.types';
+import { useMemo, useState } from 'react';
+import type { Exercise } from '@/lib/database.types';
 import { EQUIPMENT_LABEL, EQUIPMENT_ORDER, SAMPLE_EXERCISES } from '@/lib/exercises';
-import { loadProfile } from '@/lib/profile';
+import { filterByFacets } from '@/lib/tags';
+import ExerciseFacetFilters, { EMPTY_FACETS, type FacetValue } from './ExerciseFacetFilters';
 import ExerciseThumb from './ExerciseThumb';
 import ExerciseDetailSheet from './ExerciseDetailSheet';
 
@@ -15,7 +16,13 @@ interface ExercisePickerProps {
   addLabel?: string;
 }
 
-// Searchable exercise list grouped by equipment. Scales to any library size.
+// Add one exercise at a time — to a routine or mid-workout. Uses the SAME filter
+// controls as the builder (search + goal/area/stage/movement/muscle/equipment),
+// so "narrow down by type or search" works the same everywhere you add an
+// exercise. Results stay grouped by equipment; a detail sheet previews before
+// the add. (Equipment is now a filter chip, not a silent profile pre-filter —
+// building a routine shouldn't hide an exercise just because your own profile
+// lacks that gear.)
 export default function ExercisePicker({
   excludeIds = [],
   onPick,
@@ -23,38 +30,45 @@ export default function ExercisePicker({
   exercises = SAMPLE_EXERCISES,
   addLabel = 'Add to workout',
 }: ExercisePickerProps) {
-  const [query, setQuery] = useState('');
+  const [facets, setFacets] = useState<FacetValue>(EMPTY_FACETS);
   const [preview, setPreview] = useState<Exercise | null>(null);
-  // Filter to the equipment in the saved profile (read after mount to avoid a
-  // hydration mismatch). null = no profile → show everything.
-  const [equipFilter, setEquipFilter] = useState<Equipment[] | null>(null);
-  useEffect(() => setEquipFilter(loadProfile()?.equipment ?? null), []);
 
-  const groups = useMemo(() => {
-    const q = query.toLowerCase();
+  const available = useMemo(() => {
     const exclude = new Set(excludeIds);
-    const available = exercises.filter(
-      (e) =>
-        !exclude.has(e.id) &&
-        e.name.toLowerCase().includes(q) &&
-        (!equipFilter || (e.equipment != null && equipFilter.includes(e.equipment))),
-    );
-    return EQUIPMENT_ORDER.map((eq) => ({
-      equipment: eq,
-      label: EQUIPMENT_LABEL[eq],
-      items: available.filter((e) => e.equipment === eq),
-    })).filter((g) => g.items.length > 0);
-  }, [query, excludeIds, exercises, equipFilter]);
+    return exercises.filter((e) => !exclude.has(e.id));
+  }, [exercises, excludeIds]);
+
+  const filtered = useMemo(
+    () =>
+      filterByFacets(available, {
+        tags: facets.tags,
+        equipment: facets.equip,
+        muscleGroups: facets.muscles,
+        search: facets.q,
+      }),
+    [available, facets.tags, facets.equip, facets.muscles, facets.q],
+  );
+
+  const groups = useMemo(
+    () =>
+      EQUIPMENT_ORDER.map((eq) => ({
+        equipment: eq,
+        label: EQUIPMENT_LABEL[eq],
+        items: filtered.filter((e) => e.equipment === eq),
+      })).filter((g) => g.items.length > 0),
+    [filtered],
+  );
 
   return (
     <div className="space-y-3 rounded-lg border border-border bg-surface p-3">
-      <input
-        autoFocus
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search exercises…"
-        className="h-12 w-full rounded-md bg-surface-raised px-3 text-body text-text-primary outline-none focus:ring-2 focus:ring-accent"
+      <ExerciseFacetFilters
+        items={available}
+        value={facets}
+        onChange={(patch) => setFacets((f) => ({ ...f, ...patch }))}
+        resultCount={filtered.length}
+        totalCount={available.length}
       />
+
       <div className="max-h-80 space-y-3 overflow-y-auto">
         {groups.map((g) => (
           <div key={g.equipment}>
@@ -67,12 +81,7 @@ export default function ExercisePicker({
                   onClick={() => setPreview(e)}
                   className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left active:bg-surface-raised"
                 >
-                  <ExerciseThumb
-                    equipment={e.equipment}
-                    imageUrl={e.image_url}
-                    name={e.name}
-                    size={40}
-                  />
+                  <ExerciseThumb equipment={e.equipment} imageUrl={e.image_url} name={e.name} size={40} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-body text-text-primary">{e.name}</span>
                     <span className="block text-caption text-text-faint">
