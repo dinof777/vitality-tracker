@@ -99,49 +99,49 @@ describe('exercise tags', () => {
   });
 });
 
-describe('filterByFacets — OR within a group, AND across groups', () => {
+describe('filterByFacets — OR across every chip, search narrows', () => {
   const flexion = rehab.filter((e) => hasTag(e, 'knee-flexion'));
   const extension = rehab.filter((e) => hasTag(e, 'knee-extension'));
 
-  it('picking two tags in the SAME group widens the list (union, not intersection)', () => {
+  it('picking two tags widens the list (union, not intersection)', () => {
     const both = filterByFacets(SAMPLE_EXERCISES, { tags: ['knee-flexion', 'knee-extension'] });
-    // The old bug: every() required BOTH tags, so this shrank toward zero.
     expect(both.length).toBeGreaterThanOrEqual(Math.max(flexion.length, extension.length));
     const names = new Set(both.map((e) => e.name));
     for (const e of [...flexion, ...extension]) {
-      expect(names, `"${e.name}" should survive an OR of its own group`).toContain(e.name);
+      expect(names, `"${e.name}" should survive the chip OR`).toContain(e.name);
     }
+    expect(both.every((e) => hasTag(e, 'knee-flexion') || hasTag(e, 'knee-extension'))).toBe(true);
   });
 
-  it('adding a tag to a group never removes results already in that group', () => {
+  it('adding any chip never removes a result — it only widens', () => {
     const only = filterByFacets(SAMPLE_EXERCISES, { tags: ['knee-flexion'] });
     const widened = filterByFacets(SAMPLE_EXERCISES, { tags: ['knee-flexion', 'knee-extension'] });
     expect(widened.length).toBeGreaterThanOrEqual(only.length);
+    const names = new Set(widened.map((e) => e.name));
+    for (const e of only) expect(names).toContain(e.name);
   });
 
-  it('tags in DIFFERENT groups narrow the list (intersection)', () => {
+  it('tags in DIFFERENT categories also union (widen), not intersect', () => {
     const goalOnly = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy'] });
-    const goalAndStage = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy', 'stage-1'] });
-    expect(goalAndStage.length).toBeLessThan(goalOnly.length);
-    expect(goalAndStage.every((e) => hasTag(e, 'physical-therapy') && hasTag(e, 'stage-1'))).toBe(true);
+    const goalOrStage = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy', 'stage-1'] });
+    expect(goalOrStage.length).toBeGreaterThanOrEqual(goalOnly.length);
+    expect(goalOrStage.every((e) => hasTag(e, 'physical-therapy') || hasTag(e, 'stage-1'))).toBe(true);
+    const names = new Set(goalOrStage.map((e) => e.name));
+    for (const e of goalOnly) expect(names).toContain(e.name);
   });
 
-  it('combines an in-group OR with a cross-group AND', () => {
-    const res = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy', 'stage-2', 'stage-3'] });
-    expect(res.length).toBeGreaterThan(0);
-    // every result: physical-therapy AND (stage-2 OR stage-3)
-    expect(res.every((e) => hasTag(e, 'physical-therapy') && (hasTag(e, 'stage-2') || hasTag(e, 'stage-3')))).toBe(true);
-    expect(res.some((e) => hasTag(e, 'stage-2'))).toBe(true);
-    expect(res.some((e) => hasTag(e, 'stage-3'))).toBe(true);
-  });
-
-  it('equipment is its own OR facet, AND-ed with tags', () => {
+  it('equipment chips pool into the same OR as tags', () => {
     const res = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy'], equipment: ['stretch', 'tube_band'] });
     expect(res.length).toBeGreaterThan(0);
-    expect(res.every((e) => hasTag(e, 'physical-therapy') && ['stretch', 'tube_band'].includes(e.equipment ?? ''))).toBe(true);
+    expect(res.every((e) => hasTag(e, 'physical-therapy') || ['stretch', 'tube_band'].includes(e.equipment ?? ''))).toBe(
+      true,
+    );
+    // Union, so it's at least as wide as the tag alone.
+    const tagOnly = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy'] });
+    expect(res.length).toBeGreaterThanOrEqual(tagOnly.length);
   });
 
-  it('search AND-s with the rest', () => {
+  it('search is the one AND — it narrows whatever the chips matched', () => {
     const res = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy'], search: 'heel' });
     expect(res.every((e) => hasTag(e, 'physical-therapy') && /heel/i.test(e.name))).toBe(true);
     expect(res.map((e) => e.name)).toContain('Heel Slide');
@@ -188,17 +188,16 @@ describe('movement families', () => {
 });
 
 describe('muscle group facet', () => {
-  it('ORs within the group and ANDs with the rest', () => {
+  it('pools into the chip OR — two muscles widen, and a tag chip widens further', () => {
     const quads = filterByFacets(SAMPLE_EXERCISES, { muscleGroups: ['Quads'] });
     const both = filterByFacets(SAMPLE_EXERCISES, { muscleGroups: ['Quads', 'Glutes'] });
-    expect(both.length).toBeGreaterThan(quads.length); // same group → widens
+    expect(both.length).toBeGreaterThan(quads.length); // more chips → widens
     expect(both.every((e) => ['Quads', 'Glutes'].includes(e.muscle_group ?? ''))).toBe(true);
 
-    // Cross-facet narrows: 'Legs' has plenty of non-rehab movements.
+    // A muscle chip + a tag chip is a union now, so it only grows.
     const legs = filterByFacets(SAMPLE_EXERCISES, { muscleGroups: ['Legs'] });
-    const kneeLegs = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy'], muscleGroups: ['Legs'] });
-    expect(kneeLegs.length).toBeGreaterThan(0);
-    expect(kneeLegs.length).toBeLessThan(legs.length);
-    expect(kneeLegs.every((e) => hasTag(e, 'physical-therapy') && e.muscle_group === 'Legs')).toBe(true);
+    const legsOrKnee = filterByFacets(SAMPLE_EXERCISES, { tags: ['physical-therapy'], muscleGroups: ['Legs'] });
+    expect(legsOrKnee.length).toBeGreaterThanOrEqual(legs.length);
+    expect(legsOrKnee.every((e) => hasTag(e, 'physical-therapy') || e.muscle_group === 'Legs')).toBe(true);
   });
 });

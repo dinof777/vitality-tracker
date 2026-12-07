@@ -53,7 +53,7 @@ export default function ExerciseFilterPicker({
   });
   const [openFamily, setOpenFamily] = useState<string | null>(null);
 
-  // OR within a filter group, AND across groups — see filterByFacets.
+  // Any selected chip widens (OR); search narrows — see filterByFacets.
   const results = useMemo(
     () => filterByFacets(items, { tags: facets.tags, equipment: facets.equip, muscleGroups: facets.muscles, search: facets.q }),
     [items, facets.tags, facets.equip, facets.muscles, facets.q],
