@@ -115,42 +115,33 @@ export interface Facets {
 }
 
 /**
- * Faceted filter with the semantics people expect from filter chips:
+ * Faceted filter with OR-by-default chip semantics:
  *
- *   • OR **within** a group — picking "Knee flexion" + "Knee extension" widens the
- *     list to movements that do either, rather than demanding both.
- *   • AND **across** groups — Goal "Knee PT" + Stage "Stage 1" narrows to movements
- *     that are both.
- *
- * Equipment and muscle group are each their own OR facet, AND-ed in the same way.
- *
- * `registry` extends the built-in tags with a gym's own (see lib/taxonomy-db).
- * A tag missing from the registry has no category to group by, so it would be
- * silently dropped from filtering — it's treated as its own group instead, which
- * filters correctly rather than doing nothing.
+ *   • OR across **every** selected chip — tags (any category), equipment and
+ *     muscle group are pooled, and an item matches if it satisfies ANY one of
+ *     them. Adding a chip only ever WIDENS the list. Pick "Knee" + "Shoulder"
+ *     + "Stage 1" and you get everything tagged knee, shoulder, OR stage-1 —
+ *     not just the movements that are all three.
+ *   • Search is the one AND — the text box still narrows whatever the chips
+ *     matched, because typing is a deliberate "within these, find…".
  */
-export function filterByFacets<T extends FacetFilterable>(
-  list: T[],
-  f: Facets,
-  registry: Record<string, { category: TagCategory }> = TAG_BY_ID,
-): T[] {
-  // Group the selected tags by their category so each group can OR internally.
-  const byCategory = new Map<TagCategory | string, string[]>();
-  for (const id of f.tags ?? []) {
-    const cat: TagCategory | string = registry[id]?.category ?? `unknown:${id}`;
-    byCategory.set(cat, [...(byCategory.get(cat) ?? []), id]);
-  }
-  const groups = Array.from(byCategory.values());
+export function filterByFacets<T extends FacetFilterable>(list: T[], f: Facets): T[] {
+  const tags = f.tags ?? [];
+  const equip = f.equipment ?? [];
+  const muscles = f.muscleGroups ?? [];
+  const anyChips = tags.length + equip.length + muscles.length > 0;
   const q = f.search?.trim().toLowerCase();
 
   return list.filter((item) => {
-    const tags = item.tags ?? [];
-    // Every group that has a selection must be satisfied by at least one of its tags.
-    for (const group of groups) {
-      if (!group.some((t) => tags.includes(t))) return false;
+    if (anyChips) {
+      // OR across the whole chip pool — one match anywhere is enough.
+      const itemTags = item.tags ?? [];
+      const matches =
+        tags.some((t) => itemTags.includes(t)) ||
+        (item.equipment != null && equip.includes(item.equipment)) ||
+        (item.muscle_group != null && muscles.includes(item.muscle_group));
+      if (!matches) return false;
     }
-    if (f.equipment?.length && !(item.equipment && f.equipment.includes(item.equipment))) return false;
-    if (f.muscleGroups?.length && !(item.muscle_group && f.muscleGroups.includes(item.muscle_group))) return false;
     if (q && !item.name.toLowerCase().includes(q) && !(item.muscle_group ?? '').toLowerCase().includes(q)) return false;
     return true;
   });
