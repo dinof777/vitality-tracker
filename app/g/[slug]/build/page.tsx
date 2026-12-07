@@ -152,7 +152,9 @@ export default async function TenantBuild({
   const selectedTags = (searchParams.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean);
   const equipmentScoped = equipmentSet ? library.filter((e) => e.equipment && allowedEquipment.includes(e.equipment)) : library;
   const poolSource = selectedTags.length
-    ? filterByFacets(equipmentScoped, { tags: selectedTags })
+    ? // AND across categories so "Stage 3 + Knee PT" narrows to that intersection,
+      // rather than unioning into a general pool (this is a generator, not browsing).
+      filterByFacets(equipmentScoped, { tags: selectedTags, mode: 'and' })
     : equipmentScoped;
 
   // Deterministic seed → the same URL always yields the same workout, so a

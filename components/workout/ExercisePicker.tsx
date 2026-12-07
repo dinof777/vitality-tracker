@@ -45,8 +45,9 @@ export default function ExercisePicker({
         equipment: facets.equip,
         muscleGroups: facets.muscles,
         search: facets.q,
+        mode: facets.mode,
       }),
-    [available, facets.tags, facets.equip, facets.muscles, facets.q],
+    [available, facets.tags, facets.equip, facets.muscles, facets.q, facets.mode],
   );
 
   const groups = useMemo(
