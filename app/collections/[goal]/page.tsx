@@ -22,6 +22,16 @@ export default function Collection({ params }: { params: { goal: string } }) {
   const stages = groupByTag(items, 'stage');
   const untagged = items.filter((e) => !stages.some((g) => g.items.includes(e)));
 
+  // Body-area selector — only on a goal collection that actually spans areas
+  // (i.e. Physical Therapy). This is the "pick a body area below" the header
+  // has always promised; each chip is its own area collection.
+  const areaTags =
+    goal.category === 'goal' ? tagsInCategory('area').filter((a) => items.some((e) => hasTag(e, a.id))) : [];
+
+  // Turn the collection into a routine: hand the builder this collection's tag
+  // as a pre-applied filter so you land already narrowed, then pick + save.
+  const buildHref = `/build?tags=${goal.id}&title=${encodeURIComponent(goal.label)}`;
+
   return (
     <main className="shell min-h-dvh px-4 pb-28 pt-8">
       <Link href="/exercises" className="text-caption text-text-muted">
@@ -39,6 +49,33 @@ export default function Collection({ params }: { params: { goal: string } }) {
           {REHAB_DISCLAIMER}
         </p>
       )}
+
+      {/* Pick a body area — narrows this program to one region. */}
+      {areaTags.length > 0 && (
+        <section className="mb-6">
+          <p className="mb-2 text-label text-accent">FOCUS ON A BODY AREA</p>
+          <div className="flex flex-wrap gap-2">
+            {areaTags.map((a) => (
+              <Link
+                key={a.id}
+                href={`/collections/${a.id}`}
+                className="rounded-full border border-border bg-surface px-3 py-1.5 text-caption text-text-primary transition active:scale-[0.97] active:bg-surface-raised"
+              >
+                {a.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Build a routine from this collection — into the shared builder,
+          pre-filtered, where you pick exercises and save it as a routine. */}
+      <Link
+        href={buildHref}
+        className="mb-7 flex h-14 w-full items-center justify-center rounded-md bg-accent text-label text-on-accent transition-all active:scale-[0.97] active:bg-accent-press"
+      >
+        BUILD A ROUTINE FROM THESE
+      </Link>
 
       {stages.map(({ tag, items: group }) => (
         <section key={tag.id} className="mb-7">

@@ -88,6 +88,14 @@ export const TAG_CATEGORY_HINT: Record<TagCategory, string> = {
 // here — body-area tags belong to curated rehab content, not free trainer entry.
 export const TAG_CATEGORIES: TagCategory[] = ['goal', 'stage', 'pattern'];
 
+// Categories offered as FILTER chips (distinct from trainer entry above). `area`
+// IS here: letting someone narrow a list to "Knee" or "Shoulder" is exactly the
+// body-part focus a rehab program needs — that's reading curated tags, not
+// authoring them, so the entry exclusion doesn't apply. The picker only ever
+// shows a category whose tags are actually present in the list in front of it,
+// so this is inert on a library with no area-tagged exercises.
+export const FILTER_TAG_CATEGORIES: TagCategory[] = ['goal', 'area', 'stage', 'pattern'];
+
 export function tagCategoryLabel(category: string | null | undefined): string {
   if (!category) return '';
   return TAG_CATEGORY_LABEL[category as TagCategory] ?? category;
