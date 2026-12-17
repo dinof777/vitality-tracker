@@ -1,0 +1,43 @@
+name: Reuse check
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  reuses-replaces:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a filled Reuses / Replaces section
+        env:
+          BODY_JSON: ${{ toJson(github.event.pull_request.body) }}
+        run: |
+          python3 - << 'PY'
+          import json, os, re, sys
+
+          body = json.loads(os.environ.get("BODY_JSON") or "null") or ""
+          match = re.search(r"(?m)^##\s+Reuses\s*/\s*Replaces\s*$", body)
+          if not match:
+              print("PR body is missing a ## Reuses / Replaces section.")
+              sys.exit(1)
+          rest = body[match.end():]
+          nxt = re.search(r"(?m)^##\s+", rest)
+          section = rest[: nxt.start()] if nxt else rest
+          section = re.sub(r"<!--.*?-->", "", section, flags=re.S)
+          placeholder = (
+              "What existing feature/pattern does this extend or replace? "
+              "Or: nothing similar found + where you looked"
+          )
+          lines = [
+              line.strip()
+              for line in section.splitlines()
+              if line.strip() and line.strip() != placeholder
+          ]
+          if not lines:
+              print("Reuses / Replaces section is empty.")
+              sys.exit(1)
+          print("Reuses / Replaces section is filled.")
+          PY
