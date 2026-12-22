@@ -30,7 +30,7 @@
     "qrcode": "^1.5.4",
     "react": "^18",
     "react-dom": "^18",
-    "sharp": "^0.34.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -44,5 +44,10 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^4.1.8"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.23"
+    }
   }
 }

@@ -47,7 +47,7 @@ is the real, short list of loose ends.
 | # | Item | What to do |
 |---|---|---|
 | A2 | [MAJOR] `/pro` and `/onboarding` name `liveelevatedpro.app/g/yourgym` as a gym's address. That domain is not attached to the Vercel project; gyms live at `liveelevated.fit/g/<slug>`. The Markdown copy of `/pro` leaves those lines out. | Correct the address in `lib/marketing-copy.ts` and `app/onboarding/page.tsx`. |
-| A3 | [MAJOR] GitHub reports 64 dependency vulnerabilities on `main` (5 critical, 27 high). | Review the Dependabot alerts and upgrade. |
+| A3 | [MAJOR] Dependency alerts. 2026-12-22: everything fixable without a major upgrade is updated. What remains is fixed only by moving Next.js 14 to 15 or later. | Dino decides on the Next.js major upgrade. |
 | A4 | [MINOR] The server HTML of `/`, `/plan` and `/build` has no heading or text: they render in the browser only, so a crawler that runs no scripts sees an empty page. | Render the marketing view of `/` on the server. |
 
 ---
