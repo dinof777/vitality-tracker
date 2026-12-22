@@ -4,7 +4,7 @@ Inventory of what is in the tree today. One line each: name, what it does, file 
 
 ## Pages / routes
 
-- **Home** (`/`) — marketing until a profile exists, then the workout home. `app/page.tsx`
+- **Home** (`/`) — marketing until a profile exists, then the workout home. `app/page.tsx`, `components/home/HomeScreen.tsx`
 - **Welcome** (`/welcome`) — standalone consumer marketing page. `app/welcome/page.tsx`
 - **Pro** (`/pro`) — trainer and gym marketing page. `app/pro/page.tsx`
 - **Setup** (`/setup`) — profile wizard for goal, focus, equipment, and intensity. `app/setup/page.tsx`
@@ -46,6 +46,7 @@ Inventory of what is in the tree today. One line each: name, what it does, file 
 - **Manifest** (`/manifest.webmanifest`) — installable app manifest. `app/manifest.ts`
 - **Icon** (`/icon`) — browser icon. `app/icon.tsx`
 - **Apple icon** (`/apple-icon`) — home-screen icon. `app/apple-icon.tsx`
+- **Page titles and share cards** — title, description, canonical and structured data for public pages. `lib/page-meta.ts`
 - **llms.txt** (`/llms.txt`) — index of the public pages' Markdown copies. `app/llms.txt/route.ts`
 
 ## Controls / forms

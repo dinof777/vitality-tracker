@@ -6,7 +6,7 @@ import {
   liveShowcaseTenants,
   tenantSlugFromPath,
 } from '@/lib/tenant-directory';
-import { LIVE_URL } from '@/lib/site';
+import { SITE_URL } from '@/lib/site';
 
 // /llms.txt is what AI crawlers read instead of the site. On 2026-08-29 it was
 // advertising four /g/vitality pages that the edge middleware had been answering
@@ -26,7 +26,7 @@ async function manifest(): Promise<string> {
 function linkedPaths(text: string): string[] {
   const urls = text.match(/https?:\/\/[^\s)]+/g) ?? [];
   return urls
-    .filter((u) => u.startsWith(LIVE_URL))
+    .filter((u) => u.startsWith(SITE_URL))
     .map((u) => new URL(u).pathname.replace(/\.md$/, ''));
 }
 

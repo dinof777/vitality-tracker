@@ -4,12 +4,18 @@ import { SAMPLE_EXERCISES, EQUIPMENT_LABEL } from '@/lib/exercises';
 import { TAG_BY_ID, groupByTag, hasTag, tagsInCategory, REHAB_DISCLAIMER } from '@/lib/tags';
 import ExerciseThumb from '@/components/workout/ExerciseThumb';
 import { EXERCISE, plural } from '@/lib/vocabulary';
+import { pageMeta } from '@/lib/page-meta';
 
 // A tagged collection rendered as a staged program. Generic over any `goal` or
 // `area` tag — /collections/physical-therapy (all rehab) or /collections/knee
 // (one body area), plus any future program for free.
 export function generateStaticParams() {
   return [...tagsInCategory('goal'), ...tagsInCategory('area')].map((t) => ({ goal: t.id }));
+}
+
+export function generateMetadata({ params }: { params: { goal: string } }) {
+  const known = [...tagsInCategory('goal'), ...tagsInCategory('area')].some((t) => t.id === params.goal);
+  return known ? pageMeta(`/collections/${params.goal}`) : {};
 }
 
 export default function Collection({ params }: { params: { goal: string } }) {

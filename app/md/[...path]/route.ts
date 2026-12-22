@@ -1,5 +1,5 @@
 import { aiPages, markdownPath } from '@/lib/ai-pages';
-import { LIVE_URL } from '@/lib/site';
+import { SITE_URL } from '@/lib/site';
 
 // Serves /<page>.md (rewritten here by next.config.mjs). Unlisted paths, private
 // ones included, are a 404.
@@ -11,7 +11,7 @@ export async function GET(_req: Request, { params }: { params: { path: string[] 
   return new Response(page.markdown(), {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
-      Link: `<${LIVE_URL}${page.path === '/' ? '' : page.path}>; rel="canonical"`,
+      Link: `<${SITE_URL}${page.path === '/' ? '' : page.path}>; rel="canonical"`,
       'Cache-Control': 'public, max-age=3600, s-maxage=86400',
     },
   });

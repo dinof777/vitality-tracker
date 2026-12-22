@@ -1,5 +1,5 @@
 import { SAMPLE_EXERCISES, EQUIPMENT_ORDER } from '@/lib/exercises';
-import { LIVE_URL } from '@/lib/site';
+import { SITE_URL } from '@/lib/site';
 import { aiPages, markdownPath, type AiSection } from '@/lib/ai-pages';
 
 export const dynamic = 'force-dynamic';
@@ -27,11 +27,11 @@ export async function GET(): Promise<Response> {
     ...SECTIONS.flatMap(([id, heading]) => {
       const inSection = pages.filter((p) => p.section === id);
       if (!inSection.length) return [];
-      return ['', `## ${heading}`, ...inSection.map((p) => `- [${p.title}](${LIVE_URL}${markdownPath(p.path)}): ${p.description}`)];
+      return ['', `## ${heading}`, ...inSection.map((p) => `- [${p.title}](${SITE_URL}${markdownPath(p.path)}): ${p.description}`)];
     }),
     '',
     '## Optional',
-    `- [Sitemap (XML)](${LIVE_URL}/sitemap.xml)`,
+    `- [Sitemap (XML)](${SITE_URL}/sitemap.xml)`,
   ];
 
   return new Response(lines.join('\n') + '\n', {

@@ -3,7 +3,7 @@
 // copy, which is what keeps private pages (dashboard, admin, client portal,
 // share links, sign-in) out. Text comes from the same modules the pages use.
 import { SAMPLE_EXERCISES, EQUIPMENT_LABEL, EQUIPMENT_ORDER } from '@/lib/exercises';
-import { TAG_BY_ID, REHAB_DISCLAIMER, groupByTag, hasTag, tagsInCategory } from '@/lib/tags';
+import { REHAB_DISCLAIMER, groupByTag, hasTag, tagsInCategory } from '@/lib/tags';
 import { DAILY_5 } from '@/lib/daily5';
 import { GOAL_CHOICES } from '@/lib/pillars';
 import { liveShowcaseTenants } from '@/lib/tenant-directory';
@@ -17,6 +17,8 @@ import {
   PRO_HOW_IT_WORKS,
   PRO_FAQ,
 } from '@/lib/marketing-copy';
+import { pageText } from '@/lib/page-meta';
+import { TENANT_SURFACES, tenantPageTitle } from '@/lib/tenant-metadata';
 import type { Exercise } from '@/lib/database.types';
 
 const EXERCISES = SAMPLE_EXERCISES.length;
@@ -110,8 +112,7 @@ function collections(): AiPage[] {
     return [
       {
         path: `/collections/${tag.id}`,
-        title: `${TAG_BY_ID[tag.id].label} exercises`,
-        description: tag.description,
+        ...pageText(`/collections/${tag.id}`),
         section: 'programs' as const,
         markdown: () =>
           doc(
@@ -126,41 +127,41 @@ function collections(): AiPage[] {
   });
 }
 
-function screen(path: string, title: string, description: string, ...more: string[]): AiPage {
-  return { path, title, description, section: 'app', markdown: () => doc(title, description, ...more) };
+function screen(path: string, heading: string, ...more: string[]): AiPage {
+  const text = pageText(path);
+  return { path, ...text, section: 'app', markdown: () => doc(heading, text.description, ...more) };
 }
 
 function gymPages(): AiPage[] {
   return liveShowcaseTenants().flatMap((g) =>
     (
       [
-        ['', `${g.name} — branded gym app (live example)`, "A gym's public, themed home screen with a suggested workout for the day."],
-        ['/exercises', `${g.name} — exercise library`, "The shared library plus the gym's own custom exercises and local names."],
-        ['/build', `${g.name} — build a workout`, "Generate a workout from the gym's library, print it with a QR code, and send it to SyncroFit."],
-        ['/poster', `${g.name} — QR poster`, 'A print-ready QR poster for the front desk or wall.'],
+        ['', 'home'],
+        ['/exercises', 'exercises'],
+        ['/build', 'build'],
+        ['/poster', 'poster'],
       ] as const
-    ).map(([suffix, title, description]) => ({
-      path: `/g/${g.slug}${suffix}`,
-      title,
-      description,
-      section: 'gym' as const,
-      markdown: () => doc(title, description),
-    })),
+    ).map(([suffix, surface]) => {
+      const { section, describe } = TENANT_SURFACES[surface];
+      const title = tenantPageTitle(g.name, section);
+      const description = describe(g.name);
+      return { path: `/g/${g.slug}${suffix}`, title, description, section: 'gym' as const, markdown: () => doc(title, description) };
+    }),
   );
 }
 
 export function aiPages(): AiPage[] {
   return [
-    { path: '/', title: 'Home', description: "Build today's workout: pick length, focus, intensity, and equipment.", section: 'app', markdown: consumer },
-    { path: '/welcome', title: 'Welcome', description: 'What Live Elevated does, how the builder works, and how workouts hand off to SyncroFit.', section: 'app', markdown: consumer },
-    { path: '/exercises', title: 'Exercise library', description: `All ${EXERCISES} exercises with muscle group, equipment, and coaching cues.`, section: 'app', markdown: library },
-    screen('/setup', 'Set up your training', 'Four quick choices, no account: goal, focus, equipment, and intensity.', '## Goals', list(GOAL_CHOICES.map((g) => `${g.label}: ${g.hint}`))),
-    screen('/build', 'Pick your own exercises', 'Search the library, filter by what you are working on, then run the session or save it as a routine.'),
-    screen('/routines', 'Routines', 'Reusable workout blueprints you can build, favorite, and send to the SyncroFit timer.'),
-    screen('/plan', 'Plan my week', 'A week across four pillars (strength, cardio, balance, flexibility) built from your level, goal, and equipment.'),
-    screen('/daily5', 'Daily 5', 'A short daily checklist with a streak.', list(DAILY_5.map((i) => `${i.label}: ${i.subtitle}`))),
+    { path: '/', ...pageText('/'), section: 'app', markdown: consumer },
+    { path: '/welcome', ...pageText('/welcome'), section: 'app', markdown: consumer },
+    { path: '/exercises', ...pageText('/exercises'), section: 'app', markdown: library },
+    screen('/setup', 'Set up your training', '## Goals', list(GOAL_CHOICES.map((g) => `${g.label}: ${g.hint}`))),
+    screen('/build', 'Pick your own exercises'),
+    screen('/routines', 'Routines'),
+    screen('/plan', 'Plan my week'),
+    screen('/daily5', 'Daily 5', list(DAILY_5.map((i) => `${i.label}: ${i.subtitle}`))),
     ...collections(),
-    { path: '/pro', title: 'Live Elevated Pro', description: 'The white-label platform for gyms and personal trainers: features, how it works, pricing.', section: 'pro', markdown: pro },
+    { path: '/pro', ...pageText('/pro'), section: 'pro', markdown: pro },
     ...gymPages(),
   ];
 }

@@ -1,5 +1,8 @@
 import ConsumerMarketing from '@/components/home/ConsumerMarketing';
 import UtilityStrip from '@/components/home/UtilityStrip';
+import { pageMeta } from '@/lib/page-meta';
+
+export const metadata = pageMeta('/welcome');
 
 // Standalone host for ConsumerMarketing — shareable/revisitable, reachable
 // from returning-Home's low-key "See everything Vitality can do →" link and
