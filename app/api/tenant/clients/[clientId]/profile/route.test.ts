@@ -30,7 +30,7 @@ beforeEach(() => {
 describe('PUT /api/tenant/clients/[clientId]/profile', () => {
   it('403s when there is no gym for this account', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(null);
-    const res = await PUT(req({ notes: 'hi' }), { params: { clientId: 'c-1' } });
+    const res = await PUT(req({ notes: 'hi' }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(403);
     expect(upsertProfile).not.toHaveBeenCalled();
   });
@@ -38,7 +38,7 @@ describe('PUT /api/tenant/clients/[clientId]/profile', () => {
   it('404s when the client does not authorize', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(authorizeClient).mockResolvedValue(null);
-    const res = await PUT(req({ notes: 'hi' }), { params: { clientId: 'c-1' } });
+    const res = await PUT(req({ notes: 'hi' }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(404);
     expect(upsertProfile).not.toHaveBeenCalled();
   });
@@ -46,7 +46,7 @@ describe('PUT /api/tenant/clients/[clientId]/profile', () => {
   it('400s on invalid JSON', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(authorizeClient).mockResolvedValue(client);
-    const res = await PUT(new Request('http://x', { method: 'PUT', body: '{oops' }), { params: { clientId: 'c-1' } });
+    const res = await PUT(new Request('http://x', { method: 'PUT', body: '{oops' }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(400);
     expect(upsertProfile).not.toHaveBeenCalled();
   });
@@ -54,7 +54,7 @@ describe('PUT /api/tenant/clients/[clientId]/profile', () => {
   it('400s and never calls upsertProfile when validation fails (heightCm out of range)', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(authorizeClient).mockResolvedValue(client);
-    const res = await PUT(req({ heightCm: 999 }), { params: { clientId: 'c-1' } });
+    const res = await PUT(req({ heightCm: 999 }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(400);
     expect(upsertProfile).not.toHaveBeenCalled();
   });
@@ -78,7 +78,7 @@ describe('PUT /api/tenant/clients/[clientId]/profile', () => {
       updated_at: '2026-01-01T00:00:00.000Z',
     });
 
-    const res = await PUT(req({ goals: ['goal-1'], heightCm: 180 }), { params: { clientId: 'c-1' } });
+    const res = await PUT(req({ goals: ['goal-1'], heightCm: 180 }), { params: Promise.resolve({ clientId: 'c-1' }) });
     const json = await res.json();
 
     expect(res.status).toBe(200);

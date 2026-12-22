@@ -39,7 +39,7 @@ function titleOf(meta: Metadata): string {
   return '';
 }
 
-type MetaRoute = { generateMetadata?: (a: { params: { slug: string } }) => Metadata | Promise<Metadata> };
+type MetaRoute = { generateMetadata?: (a: { params: Promise<{ slug: string }> }) => Metadata | Promise<Metadata> };
 
 const SURFACES: { label: string; load: () => Promise<MetaRoute>; section?: string }[] = [
   { label: 'gym home', load: () => import('./page') },
@@ -52,7 +52,7 @@ const SURFACES: { label: string; load: () => Promise<MetaRoute>; section?: strin
 async function metaFor(load: () => Promise<MetaRoute>, slug = 'ironforge'): Promise<Metadata> {
   const mod = await load();
   expect(typeof mod.generateMetadata, 'route must export generateMetadata').toBe('function');
-  return mod.generateMetadata!({ params: { slug } });
+  return mod.generateMetadata!({ params: Promise.resolve({ slug }) });
 }
 
 // Generous: each case dynamic-imports a whole route module and its graph (the

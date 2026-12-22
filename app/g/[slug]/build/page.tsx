@@ -42,7 +42,8 @@ import { tenantMetadata } from '@/lib/tenant-metadata';
 export const dynamic = 'force-dynamic';
 
 // The gym's name in the tab, not the platform's — see lib/tenant-metadata.ts.
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   return tenantMetadata(params.slug, 'build');
 }
 
@@ -51,28 +52,29 @@ const LENGTHS = [4, 6, 8] as const;
 // Public, themed: generate a workout from THIS gym's library (global + their
 // custom moves, with their renames) and hand it to SyncroFit. Server-rendered so
 // the names — including custom/renamed moves — appear in the HTML.
-export default async function TenantBuild({
-  params,
-  searchParams,
-}: {
-  params: { slug: string };
-  searchParams: {
-    focus?: string;
-    len?: string;
-    mins?: string;
-    intensity?: string;
-    v?: string;
-    mode?: string; // custom-vs-generated build switch — NOT the workout style, see `style` below
-    tags?: string;
-    sw?: string;
-    // SyncroFit v2 workout style. Deliberately NOT `mode` — this page already
-    // spends that key on the custom-vs-generated build switch above; reusing
-    // it here would silently break `?mode=custom`. See syncrofit-mode-ui-spec.md.
-    style?: string;
-    amrapMin?: string;
-    emomMin?: string;
-  };
-}) {
+export default async function TenantBuild(
+  props: {
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<{
+      focus?: string;
+      len?: string;
+      mins?: string;
+      intensity?: string;
+      v?: string;
+      mode?: string; // custom-vs-generated build switch — NOT the workout style, see `style` below
+      tags?: string;
+      sw?: string;
+      // SyncroFit v2 workout style. Deliberately NOT `mode` — this page already
+      // spends that key on the custom-vs-generated build switch above; reusing
+      // it here would silently break `?mode=custom`. See syncrofit-mode-ui-spec.md.
+      style?: string;
+      amrapMin?: string;
+      emomMin?: string;
+    }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const tenant = await fetchTenantBySlug(params.slug);
   if (!tenant) notFound();
   const library = await tenantLibrary(tenant.id);
@@ -205,7 +207,7 @@ export default async function TenantBuild({
   const workout = focusChoiceFull?.byStage ? [...swapped].sort((a, b) => stageOf(a) - stageOf(b)) : swapped;
   const wp = workoutParams(profile);
 
-  const h = headers();
+  const h = await headers();
   const host = h.get('host') ?? 'vitality-tracker-mauve.vercel.app';
   const proto = h.get('x-forwarded-proto') ?? (host.includes('localhost') ? 'http' : 'https');
   const origin = `${proto}://${host}`;

@@ -6,7 +6,7 @@ the generated `/llms.txt` (the AI-crawler manifest). Keep this current when
 routes, tables, or integrations change.
 
 - **Live:** https://vitality-tracker-mauve.vercel.app (canonical domain: https://liveelevated.fit, pending DNS)
-- **Stack:** Next.js 14 (App Router, TypeScript) · Tailwind v3 · Neon serverless
+- **Stack:** Next.js 16 (App Router, TypeScript) · Tailwind v3 · Neon serverless
   Postgres · Clerk (auth) · Vercel (hosting) · mobile-first PWA (`max-w-md`)
 - **Repo:** dinof777/vitality-tracker
 

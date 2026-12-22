@@ -18,10 +18,8 @@ const WINDOW = 20;
 // §"AMRAP toggle" → "Behaviour contract".
 // Scoped to the calling device — unscoped, this pre-filled your bar with a
 // stranger's last working weight.
-export async function GET(
-  req: Request,
-  { params }: { params: { exerciseId: string } },
-) {
+export async function GET(req: Request, props: { params: Promise<{ exerciseId: string }> }) {
+  const params = await props.params;
   const sql = getSql();
   if (!sql) {
     return NextResponse.json({ error: 'Database not configured', last: null }, { status: 503 });

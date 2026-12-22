@@ -16,7 +16,8 @@ export const dynamic = 'force-dynamic';
 // regenerate) re-stamps portal_consent_at.
 
 // POST { consent: true } -> { token, url, consentAt } (201)
-export async function POST(req: Request, { params }: { params: { clientId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ clientId: string }> }) {
+  const params = await props.params;
   const t = await currentTrainer();
   if (!t) return NextResponse.json({ error: 'No gym for this account.' }, { status: 403 });
 
@@ -45,7 +46,8 @@ export async function POST(req: Request, { params }: { params: { clientId: strin
 }
 
 // DELETE -> { ok: true } — revokes (nulls portal_token; the old link 404s).
-export async function DELETE(_req: Request, { params }: { params: { clientId: string } }) {
+export async function DELETE(_req: Request, props: { params: Promise<{ clientId: string }> }) {
+  const params = await props.params;
   const t = await currentTrainer();
   if (!t) return NextResponse.json({ error: 'No gym for this account.' }, { status: 403 });
 

@@ -7,10 +7,8 @@ import { readDeviceId } from '@/lib/device';
 // — only called when the set actually made it to the DB (it carries an id).
 // The device filter is what stops an entryId from someone else's session being
 // deletable: before 0014 this was an unauthenticated delete-any-set endpoint.
-export async function DELETE(
-  req: Request,
-  { params }: { params: { entryId: string } },
-) {
+export async function DELETE(req: Request, props: { params: Promise<{ entryId: string }> }) {
+  const params = await props.params;
   const sql = getSql();
   if (!sql) return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
   const deviceId = readDeviceId(req);

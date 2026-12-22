@@ -162,7 +162,6 @@ Inventory of what is in the tree today. One line each: name, what it does, file 
 - **Global CSS** — token values. `app/globals.css`
 - **PostCSS** — Tailwind pipeline. `postcss.config.mjs`
 - **Next.js** — framework config. `next.config.mjs`
-- **Dependency override** — pins the PostCSS that Next.js bundles to a patched version. Remove with the Next.js major upgrade. `package.json`
 - **TypeScript** — compiler config. `tsconfig.json`
 - **Vitest** — test runner config. `vitest.config.ts`
-- **ESLint** — lint config. `.eslintrc.json`
+- **ESLint** — lint config. `eslint.config.mjs`

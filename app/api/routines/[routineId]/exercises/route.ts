@@ -13,10 +13,8 @@ interface ExerciseInput {
 
 // PUT /api/routines/[routineId]/exercises — replace the routine's full exercise
 // list, in order. Handles add / remove / reorder in one call.
-export async function PUT(
-  req: Request,
-  { params }: { params: { routineId: string } },
-) {
+export async function PUT(req: Request, props: { params: Promise<{ routineId: string }> }) {
+  const params = await props.params;
   const sql = getSql();
   if (!sql) return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
 

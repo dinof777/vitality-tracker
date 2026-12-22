@@ -16,7 +16,8 @@ export const dynamic = 'force-dynamic';
 // `notes` field is intentionally trainer-private per Elena's scoping doc §2b
 // and must never be echoed into any future trainee-facing (/portal/[token])
 // read shape.
-export async function GET(_req: Request, { params }: { params: { clientId: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ clientId: string }> }) {
+  const params = await props.params;
   const t = await currentTrainer();
   if (!t) return NextResponse.json({ error: 'No gym for this account.' }, { status: 403 });
   const sql = getSql();

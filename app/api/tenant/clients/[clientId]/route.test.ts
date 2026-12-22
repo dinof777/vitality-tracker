@@ -45,14 +45,14 @@ beforeEach(() => {
 describe('GET /api/tenant/clients/[clientId]', () => {
   it('403s when there is no gym for this account', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(null);
-    const res = await GET(new Request('http://x'), { params: { clientId: 'c-1' } });
+    const res = await GET(new Request('http://x'), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(403);
   });
 
   it('500s when no database is configured', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(getSql).mockReturnValue(null);
-    const res = await GET(new Request('http://x'), { params: { clientId: 'c-1' } });
+    const res = await GET(new Request('http://x'), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(500);
   });
 
@@ -60,7 +60,7 @@ describe('GET /api/tenant/clients/[clientId]', () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(getSql).mockReturnValue(fakeSql([(text) => (text.includes('from clients') ? [] : undefined)]));
 
-    const res = await GET(new Request('http://x'), { params: { clientId: 'c-1' } });
+    const res = await GET(new Request('http://x'), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(404);
     expect(fetchProfile).not.toHaveBeenCalled();
     expect(fetchMetricsSummary).not.toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe('GET /api/tenant/clients/[clientId]', () => {
       hrv: { current: null, starting: null },
     });
 
-    const res = await GET(new Request('http://x'), { params: { clientId: 'c-1' } });
+    const res = await GET(new Request('http://x'), { params: Promise.resolve({ clientId: 'c-1' }) });
     const json = await res.json();
 
     expect(res.status).toBe(200);

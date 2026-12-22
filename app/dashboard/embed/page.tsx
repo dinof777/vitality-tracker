@@ -28,7 +28,7 @@ export default async function Embed() {
   const brandName = gym.branding.brandName ?? gym.name;
   const accent = gym.branding.accent ?? DEFAULT_BRANDING.accent;
 
-  const h = headers();
+  const h = await headers();
   const host = h.get('host') ?? 'vitality-tracker-mauve.vercel.app';
   const proto = h.get('x-forwarded-proto') ?? (host.includes('localhost') ? 'http' : 'https');
   const url = `${proto}://${host}/g/${gym.slug}`;

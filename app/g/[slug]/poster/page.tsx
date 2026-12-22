@@ -184,17 +184,19 @@ function HandoutSheet(props: PaperProps) {
 }
 
 // The gym's name in the tab, not the platform's — see lib/tenant-metadata.ts.
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   return tenantMetadata(params.slug, 'poster');
 }
 
-export default async function GymPoster({
-  params,
-  searchParams,
-}: {
-  params: { slug: string };
-  searchParams: { layout?: string };
-}) {
+export default async function GymPoster(
+  props: {
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<{ layout?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const tenant = await fetchTenantBySlug(params.slug);
   if (!tenant) notFound();
 
@@ -204,7 +206,7 @@ export default async function GymPoster({
   const initial = name.trim().charAt(0).toUpperCase();
   const me = await currentTrainer();
   const isMyGym = me?.tenant.id === tenant.id;
-  const h = headers();
+  const h = await headers();
   const host = h.get('host') ?? 'vitality-tracker-mauve.vercel.app';
   const proto = h.get('x-forwarded-proto') ?? (host.includes('localhost') ? 'http' : 'https');
   const url = `${proto}://${host}/g/${tenant.slug}`;

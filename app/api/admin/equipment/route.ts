@@ -44,8 +44,8 @@ export async function GET() {
 // (DECISION.md item 4 — this is the admin/global counterpart to the per-tenant
 // hooks in app/api/tenant/equipment/route.ts).
 function invalidateAllTenants() {
-  revalidateTag('tenant-equipment');
-  revalidateTag('tenant-library');
+  revalidateTag('tenant-equipment', { expire: 0 });
+  revalidateTag('tenant-library', { expire: 0 });
   revalidatePath('/g/[slug]', 'page');
   revalidatePath('/g/[slug]/exercises', 'page');
 }

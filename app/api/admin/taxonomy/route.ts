@@ -71,8 +71,8 @@ export async function GET(req: Request) {
 // invalidation rather than per-tenant — mirrors the other two admin routes
 // (DECISION.md item 4).
 function invalidateAllTenants() {
-  revalidateTag('tenant-library');
-  revalidateTag('taxonomy-regions');
+  revalidateTag('tenant-library', { expire: 0 });
+  revalidateTag('taxonomy-regions', { expire: 0 });
   revalidatePath('/g/[slug]', 'page');
   revalidatePath('/g/[slug]/exercises', 'page');
 }

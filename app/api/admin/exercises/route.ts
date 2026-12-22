@@ -53,7 +53,7 @@ export async function GET(req: Request) {
 // — so this invalidates broadly rather than per-tenant, mirroring
 // app/api/admin/equipment/route.ts (DECISION.md item 4).
 function invalidateAllTenants() {
-  revalidateTag('tenant-library');
+  revalidateTag('tenant-library', { expire: 0 });
   revalidatePath('/g/[slug]', 'page');
   revalidatePath('/g/[slug]/exercises', 'page');
 }

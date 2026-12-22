@@ -28,13 +28,15 @@ export function generateStaticParams() {
 }
 
 // The gym's name in the tab, not the platform's — see lib/tenant-metadata.ts.
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   return tenantMetadata(params.slug, 'exercises');
 }
 
 // Public, themed: the gym's effective library (global + their custom moves, with
 // their local renames applied). The first tenant-aware content surface.
-export default async function TenantExercises({ params }: { params: { slug: string } }) {
+export default async function TenantExercises(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const tenant = await fetchTenantBySlug(params.slug);
   if (!tenant) notFound();
   const exercises = await tenantLibrary(tenant.id);

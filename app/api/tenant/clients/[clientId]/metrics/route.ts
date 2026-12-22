@@ -13,7 +13,8 @@ export const dynamic = 'force-dynamic';
 
 // GET .../metrics?type=weight_kg|hrv_ms -> { history: [{ value, recordedAt }, …] }
 // oldest-first, feeds components/charts/Sparkline.tsx directly.
-export async function GET(req: Request, { params }: { params: { clientId: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ clientId: string }> }) {
+  const params = await props.params;
   const t = await currentTrainer();
   if (!t) return NextResponse.json({ error: 'No gym for this account.' }, { status: 403 });
 
@@ -30,7 +31,8 @@ export async function GET(req: Request, { params }: { params: { clientId: string
 }
 
 // POST { metricType, value, recordedAt?, note? } -> { metric } (201)
-export async function POST(req: Request, { params }: { params: { clientId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ clientId: string }> }) {
+  const params = await props.params;
   const t = await currentTrainer();
   if (!t) return NextResponse.json({ error: 'No gym for this account.' }, { status: 403 });
 

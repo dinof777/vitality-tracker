@@ -47,7 +47,7 @@ is the real, short list of loose ends.
 | # | Item | What to do |
 |---|---|---|
 | A2 | [MAJOR] `/pro` and `/onboarding` name `liveelevatedpro.app/g/yourgym` as a gym's address. That domain is not attached to the Vercel project; gyms live at `liveelevated.fit/g/<slug>`. The Markdown copy of `/pro` leaves those lines out. | Correct the address in `lib/marketing-copy.ts` and `app/onboarding/page.tsx`. |
-| A3 | [MAJOR] Dependency alerts. 2026-12-22: everything fixable without a major upgrade is updated. What remains is fixed only by moving Next.js 14 to 15 or later. | Dino decides on the Next.js major upgrade. |
+| A3 | [MINOR] 2026-12-22: the dependency alerts are cleared by the Next.js 16 upgrade. Two follow-ups it leaves: `middleware.ts` uses a file name Next.js 16 calls deprecated, and the lint rule `react-hooks/set-state-in-effect` is off. | Move to `proxy.ts` after checking the bot guard on the Node runtime; rework the effects and turn the rule on. |
 | A4 | [MINOR] The server HTML of `/`, `/plan` and `/build` has no heading or text: they render in the browser only, so a crawler that runs no scripts sees an empty page. | Render the marketing view of `/` on the server. |
 
 ---

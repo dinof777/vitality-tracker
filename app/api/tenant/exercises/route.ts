@@ -20,7 +20,7 @@ const VALID_EQUIP = new Set<string>(EQUIPMENT_ORDER);
 // for this gym — invalidate it + the public pages immediately (DECISION.md
 // item 4) instead of waiting out the hour-long revalidate window.
 function invalidateTenant(tenant: Tenant) {
-  revalidateTag(`tenant:${tenant.id}`);
+  revalidateTag(`tenant:${tenant.id}`, { expire: 0 });
   revalidatePath(`/g/${tenant.slug}`);
   revalidatePath(`/g/${tenant.slug}/exercises`);
 }

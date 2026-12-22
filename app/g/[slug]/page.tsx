@@ -37,7 +37,8 @@ export function generateStaticParams() {
 
 // The tab, the bookmark and the share card carry the GYM's name, not the
 // platform's — see lib/tenant-metadata.ts.
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   return tenantMetadata(params.slug, 'home');
 }
 
@@ -51,7 +52,8 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
 // and swap interactivity lives entirely client-side in <TodaySuggestion>,
 // which reuses these same pure functions in the browser to reproduce the
 // identical output for any variant/swap combination the URL carries.
-export default async function TenantHome({ params }: { params: { slug: string } }) {
+export default async function TenantHome(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const tenant = await fetchTenantBySlug(params.slug);
   if (!tenant) notFound();
 

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { darken, isValidHex, onAccentFor } from '@/lib/color';
 
-export default function BrandingSettings({ params }: { params: { slug: string } }) {
+export default function BrandingSettings(props: { params: Promise<{ slug: string }> }) {
+  const params = use(props.params);
   const { slug } = params;
   const [name, setName] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
