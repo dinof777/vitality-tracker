@@ -31,7 +31,9 @@ export default process.env.CLERK_SECRET_KEY
   ? clerkMiddleware(async (auth, req) => {
       const blocked = edgeGuard(req);
       if (blocked) return blocked;
-      if (isProtected(req)) await auth.protect();
+      // A .md address is always rewritten to the public Markdown route, which
+      // 404s anything unlisted, so it never needs the sign-in gate.
+      if (isProtected(req) && !req.nextUrl.pathname.endsWith('.md')) await auth.protect();
     })
   : (req: NextRequest) => edgeGuard(req) ?? NextResponse.next();
 

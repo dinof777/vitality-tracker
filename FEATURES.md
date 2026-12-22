@@ -41,11 +41,12 @@ Inventory of what is in the tree today. One line each: name, what it does, file 
 - **Share** (`/s/[token]`) — public workout page opened from a trainer's link. `app/s/[token]/page.tsx`
 - **Portal** (`/portal/[token]`) — public progress page opened from a trainer's link. `app/portal/[token]/page.tsx`
 - **Robots** (`/robots.txt`) — crawl rules for public pages. `app/robots.ts`
-- **Sitemap** (`/sitemap.xml`) — canonical public routes. `app/sitemap.ts`
+- **Sitemap** (`/sitemap.xml`) — every public page, from the list in `lib/ai-pages.ts`. `app/sitemap.ts`
+- **Markdown pages** (`/<page>.md`) — plain copy of each public page for AI tools; the home page is `/index.md`. `lib/ai-pages.ts`, `app/md/[...path]/route.ts`, Link headers in `lib/ai-links.mjs`
 - **Manifest** (`/manifest.webmanifest`) — installable app manifest. `app/manifest.ts`
 - **Icon** (`/icon`) — browser icon. `app/icon.tsx`
 - **Apple icon** (`/apple-icon`) — home-screen icon. `app/apple-icon.tsx`
-- **llms.txt** (`/llms.txt`) — public text index of the library and live gym pages. `app/llms.txt/route.ts`
+- **llms.txt** (`/llms.txt`) — index of the public pages' Markdown copies. `app/llms.txt/route.ts`
 
 ## Controls / forms
 

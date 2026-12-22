@@ -5,6 +5,13 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { SAMPLE_EXERCISES, EQUIPMENT_ORDER } from '@/lib/exercises';
 import { Reveal, fadeUp, stagger } from '@/components/marketing/Reveal';
+import {
+  PRO_FEATURES,
+  PRO_STEPS,
+  PRO_SEGMENTS,
+  PRO_HOW_IT_WORKS,
+  PRO_FAQ,
+} from '@/lib/marketing-copy';
 
 // Counts come from the library module itself — the same source /llms.txt reads,
 // so marketing copy can never drift from what's actually shipped.
@@ -43,66 +50,9 @@ function PhoneMock() {
   );
 }
 
-const FEATURES = [
-  { icon: '🎨', title: 'Brand autopilot', body: 'Paste your website — we pull your logo, colors, and name automatically. Your app, looking like you, in seconds.' },
-  { icon: '🏋️', title: 'Your own library', body: `${EXERCISES} illustrated exercises, plus your own custom exercises and the names your gym actually uses.` },
-  { icon: '📲', title: 'Build & share', body: 'Generate a workout, print it with a QR code, and your client scans to load and run it.' },
-  { icon: '⏱️', title: 'SyncroFit built in', body: 'Push workouts straight to the SyncroFit interval timer — no copying, no fuss.' },
-  { icon: '📊', title: 'Real engagement', body: 'See which routines your clients import and finish — with durations — not just guesses.' },
-  { icon: '🌐', title: 'Your own address', body: 'liveelevatedpro.app/g/yourgym — or bring your own custom domain.' },
-  { icon: '🪧', title: 'Front-desk poster', body: 'A branded, print-ready QR poster — logo, colors, one tap to print. Tape it up and let the wall do the selling.' },
-  { icon: '🧳', title: 'Train from anywhere', body: 'Coaching a client on the road? Text them a link or QR — they open it on their phone, no app, no login.' },
-];
-
-const STEPS = [
-  { n: '1', title: 'Create your gym', body: 'Sign up and claim your URL — liveelevatedpro.app/g/yourgym. Free to start.' },
-  { n: '2', title: 'Brand it', body: 'Paste your website — logo, colors and name land on your app instantly. Tweak anything.' },
-  { n: '3', title: 'Build & share', body: 'Generate a workout from your library, send it by link, QR, or straight to SyncroFit.' },
-  { n: '4', title: 'Embed & print', body: 'Drop a button or QR on your website, and print a poster for the front desk.' },
-];
-
-const SEGMENTS = [
-  { icon: '🧑‍🏫', title: 'Personal trainers', body: 'Give every client a branded plan they can run anywhere.' },
-  { icon: '🏢', title: 'Boutique gyms', body: 'Your members train your way, on your brand.' },
-  { icon: '💻', title: 'Online coaches', body: 'Send workouts by link or QR — no in-person needed.' },
-  { icon: '🤸', title: 'Studios', body: 'One library, your names, your look.' },
-];
-
 // The remote-delivery story — build, send, train — replaces the retired
 // in-person "coach-client" band. See .design/marketing-imagery/
 // DESIGN_BRIEF.md §6 for the corrected use case.
-const HOW_IT_WORKS = [
-  {
-    n: '1',
-    src: '/marketing/pro-build-send.jpg',
-    alt: 'A trainer at a laptop building a leg-day workout in the Live Elevated app, phone in hand sending it to a client.',
-    title: 'Build & send',
-    body: 'Assemble sets, reps, and exercises from your library — then send it as a link, a QR, or straight to SyncroFit.',
-  },
-  {
-    n: '2',
-    src: '/marketing/pro-qr-scan.jpg',
-    alt: 'A gym member scanning a QR poster at the entrance, the workout opening in the Live Elevated app on his phone.',
-    title: 'Scan & go',
-    body: 'A QR poster at the door, a text link, or a SyncroFit push — however it arrives, it opens on their own phone.',
-  },
-  {
-    n: '3',
-    src: '/marketing/pro-train-remote.jpg',
-    alt: 'A woman training alone in a home gym, her phone propped up showing a live rep-and-set counter in the Live Elevated app.',
-    title: 'Train anywhere',
-    body: 'No app to install for them, no coach in the room — they follow the plan on their own time, wherever they train.',
-  },
-];
-
-const FAQ = [
-  { q: 'Do my clients need to download anything or sign up?', a: 'No. Clients open a workout from a link or QR code — no account, no login. To run the timer, they use the free SyncroFit app.' },
-  { q: 'Do I need to be technical?', a: "Not at all. Paste your website, we grab your branding, and you're sharing workouts within minutes." },
-  { q: 'Can I add my own exercises and equipment?', a: "Yes — add custom exercises, rename library exercises to your gym's language, and register your own equipment (we dedupe so the list stays clean)." },
-  { q: 'What is the SyncroFit part?', a: 'SyncroFit is the interval timer your workouts run on. Send a workout in one tap; it reports back when a client imports or finishes it, so you see real engagement.' },
-  { q: 'Can I use my own domain?', a: 'You start at liveelevatedpro.app/g/yourgym for free. Custom domains come with Pro.' },
-  { q: 'Is it really free?', a: 'Yes — the core platform is free to start. Pro adds custom domains, client analytics, and more coaches.' },
-];
 
 export default function ProLanding() {
   return (
@@ -170,7 +120,7 @@ export default function ProLanding() {
           <p className="text-label text-accent">BUILT FOR</p>
         </Reveal>
         <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true }} className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SEGMENTS.map((s) => (
+          {PRO_SEGMENTS.map((s) => (
             <motion.div key={s.title} variants={fadeUp} className="rounded-xl border border-border bg-surface p-5 text-center">
               <div className="mb-2 text-h2">{s.icon}</div>
               <h3 className="mb-1 text-h3 font-semibold">{s.title}</h3>
@@ -193,7 +143,7 @@ export default function ProLanding() {
           viewport={{ once: true, margin: '-60px' }}
           className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-3"
         >
-          {HOW_IT_WORKS.map((step) => (
+          {PRO_HOW_IT_WORKS.map((step) => (
             <motion.div key={step.n} variants={fadeUp} className="flex flex-col gap-3">
               <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-border">
                 <Image src={step.src} alt={step.alt} fill loading="lazy" sizes="(min-width: 640px) 33vw, 100vw" className="object-cover" />
@@ -214,7 +164,7 @@ export default function ProLanding() {
           <h2 className="text-h1 font-bold">Everything a trainer needs — none of the build.</h2>
         </Reveal>
         <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }} className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f) => (
+          {PRO_FEATURES.map((f) => (
             <motion.div key={f.title} variants={fadeUp} className="rounded-xl border border-border bg-surface p-5">
               <div className="mb-3 text-h2">{f.icon}</div>
               <h3 className="mb-1 text-h3 font-semibold text-text-primary">{f.title}</h3>
@@ -301,7 +251,7 @@ export default function ProLanding() {
           <h2 className="text-h1 font-bold">Four steps to your branded app.</h2>
         </Reveal>
         <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s) => (
+          {PRO_STEPS.map((s) => (
             <Reveal key={s.n} className="rounded-xl border border-border bg-surface p-6 text-center">
               <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-accent text-h3 font-extrabold text-on-accent">{s.n}</span>
               <h3 className="mb-1 text-h3 font-semibold">{s.title}</h3>
@@ -342,7 +292,7 @@ export default function ProLanding() {
           <h2 className="text-h1 font-bold">Questions, answered.</h2>
         </Reveal>
         <div className="mx-auto max-w-2xl space-y-3">
-          {FAQ.map((item) => (
+          {PRO_FAQ.map((item) => (
             <Reveal key={item.q}>
               <details className="group rounded-xl border border-border bg-surface p-4 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-body font-semibold text-text-primary">

@@ -7,89 +7,22 @@ import { SAMPLE_EXERCISES, EQUIPMENT_ORDER } from '@/lib/exercises';
 import { Reveal, fadeUp, stagger } from '@/components/marketing/Reveal';
 import BuilderPreview from '@/components/home/BuilderPreview';
 import { SYNCROFIT_SITE, SYNCROFIT_GET_URL } from '@/components/workout/SyncroFitButton';
+import {
+  CONSUMER_FEATURES,
+  CONSUMER_STEPS,
+  SYNCROFIT_STEPS,
+} from '@/lib/marketing-copy';
 
 // Counts come from the library module itself — same source /llms.txt and
 // /pro read — so this copy can never drift from what's actually shipped.
 const EXERCISES = SAMPLE_EXERCISES.length;
 const EQUIP = EQUIPMENT_ORDER.length;
 
-const FEATURES = [
-  {
-    icon: '🎯',
-    title: 'Goals-first setup',
-    body: "Tell us your goal — build muscle, lose weight, general fitness, or recover an area — and every workout's shaped around it from your first session.",
-  },
-  {
-    icon: '🏋️',
-    title: `${EXERCISES} illustrated exercises`,
-    body: `Every move shown, not just named. Filter to the ${EQUIP} equipment types you actually own — dumbbells, bands, bodyweight, or gym machines.`,
-  },
-  {
-    icon: '⚡',
-    title: 'Build in seconds',
-    body: "Pick a focus, your equipment, and how long you've got. Live Elevated assembles the workout — you don't have to.",
-  },
-  {
-    icon: '⏱️',
-    title: 'Send to SyncroFit',
-    body: "One tap hands your workout to SyncroFit's interval, AMRAP, or EMOM timer — cues and images ride along, no re-typing.",
-  },
-  {
-    icon: '📈',
-    title: 'Progressive overload, tracked',
-    body: 'Log weight and reps per set. Every exercise remembers your last session and shows a sparkline, so you can see yourself getting stronger.',
-  },
-  {
-    icon: '✅',
-    title: 'Daily 5',
-    body: "Five daily habits, one tap each, streak-tracked — the stuff that matters even on a day you don't lift.",
-  },
-  {
-    icon: '📅',
-    title: 'Save it, plan your week',
-    body: 'Turn a workout into a routine, then schedule it across your week so "what do I do today" is already answered.',
-  },
-  {
-    icon: '🔓',
-    title: 'Free, no account',
-    body: 'The whole app runs from your device. No login, no signup wall, to start training.',
-  },
-];
-
 // Empty by design — see .design/marketing-home-refinements/DESIGN_BRIEF.md.
 // Populate with real member quotes ({ quote, name, role }) once Dino
 // supplies them; the section switches from the honest-empty statement to
 // the 3-card quote grid automatically. Never fabricate an entry here.
 const TESTIMONIALS: { quote: string; name: string; role: string }[] = [];
-
-const STEPS = [
-  {
-    n: '1',
-    title: 'Pick your focus',
-    body: 'Full Body, a pillar (Strength / Cardio / Balance / Flexibility), or drill into one muscle or joint.',
-  },
-  {
-    n: '2',
-    title: 'Set equipment & time',
-    body: "Tell it what you've got and how many minutes you have; the length dial adjusts the exercise count on the fly.",
-  },
-  {
-    n: '3',
-    title: 'Tap Build',
-    body: 'Live Elevated assembles a workout from the library that matches your focus, equipment, and intensity.',
-  },
-  {
-    n: '4',
-    title: 'Log it, or send it',
-    body: "Log sets right here with progressive overload, or hand it to SyncroFit's timer in one tap.",
-  },
-];
-
-const SYNCROFIT_STEPS = [
-  { title: 'Make a timer', body: 'Set your work, rest, and rounds.' },
-  { title: 'Group them', body: 'Stack timers into a full workout or circuit.' },
-  { title: 'Share it', body: 'Send it to anyone by QR code or link.' },
-];
 
 // The consumer sales pitch — hero, feature grid, builder walkthrough, and
 // SyncroFit callout, hosted at `/`'s !profile branch and standalone at
@@ -148,7 +81,7 @@ export default function ConsumerMarketing() {
           viewport={{ once: true, margin: '-60px' }}
           className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {FEATURES.map((f) => (
+          {CONSUMER_FEATURES.map((f) => (
             <motion.div key={f.title} variants={fadeUp} className="rounded-xl border border-border bg-surface p-5">
               <div className="mb-3 text-h2">{f.icon}</div>
               <h3 className="mb-1 text-h3 font-semibold text-text-primary">{f.title}</h3>
@@ -197,7 +130,7 @@ export default function ConsumerMarketing() {
             viewport={{ once: true }}
             className="grid gap-4 sm:grid-cols-2"
           >
-            {STEPS.map((s) => (
+            {CONSUMER_STEPS.map((s) => (
               <motion.div key={s.n} variants={fadeUp} className="rounded-xl border border-border bg-surface p-6 text-center">
                 <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-accent text-h3 font-extrabold text-on-accent">
                   {s.n}
