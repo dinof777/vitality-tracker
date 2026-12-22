@@ -37,14 +37,14 @@ beforeEach(() => {
 describe('GET /api/tenant/clients/[clientId]/metrics', () => {
   it('403s when there is no gym for this account', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(null);
-    const res = await GET(new Request('http://x?type=weight_kg'), { params: { clientId: 'c-1' } });
+    const res = await GET(new Request('http://x?type=weight_kg'), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(403);
   });
 
   it('404s when the client does not authorize', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(authorizeClient).mockResolvedValue(null);
-    const res = await GET(new Request('http://x?type=weight_kg'), { params: { clientId: 'c-1' } });
+    const res = await GET(new Request('http://x?type=weight_kg'), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(404);
   });
 
@@ -52,10 +52,10 @@ describe('GET /api/tenant/clients/[clientId]/metrics', () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(authorizeClient).mockResolvedValue(client);
 
-    const res1 = await GET(new Request('http://x'), { params: { clientId: 'c-1' } });
+    const res1 = await GET(new Request('http://x'), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res1.status).toBe(400);
 
-    const res2 = await GET(new Request('http://x?type=height_cm'), { params: { clientId: 'c-1' } });
+    const res2 = await GET(new Request('http://x?type=height_cm'), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res2.status).toBe(400);
 
     expect(fetchMetricHistory).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe('GET /api/tenant/clients/[clientId]/metrics', () => {
     vi.mocked(authorizeClient).mockResolvedValue(client);
     vi.mocked(fetchMetricHistory).mockResolvedValue([{ value: 80, recordedAt: '2026-01-01T00:00:00.000Z' }]);
 
-    const res = await GET(new Request('http://x?type=weight_kg'), { params: { clientId: 'c-1' } });
+    const res = await GET(new Request('http://x?type=weight_kg'), { params: Promise.resolve({ clientId: 'c-1' }) });
     const json = await res.json();
 
     expect(res.status).toBe(200);
@@ -83,32 +83,32 @@ describe('POST /api/tenant/clients/[clientId]/metrics — guards + validation', 
 
   it('403s when there is no gym for this account', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(null);
-    const res = await POST(postReq({ metricType: 'weight_kg', value: 80 }), { params: { clientId: 'c-1' } });
+    const res = await POST(postReq({ metricType: 'weight_kg', value: 80 }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(403);
     expect(insertMetric).not.toHaveBeenCalled();
   });
 
   it('404s when the client does not authorize', async () => {
     vi.mocked(authorizeClient).mockResolvedValue(null);
-    const res = await POST(postReq({ metricType: 'weight_kg', value: 80 }), { params: { clientId: 'c-1' } });
+    const res = await POST(postReq({ metricType: 'weight_kg', value: 80 }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(404);
     expect(insertMetric).not.toHaveBeenCalled();
   });
 
   it('400s on invalid JSON', async () => {
-    const res = await POST(new Request('http://x', { method: 'POST', body: '{bad' }), { params: { clientId: 'c-1' } });
+    const res = await POST(new Request('http://x', { method: 'POST', body: '{bad' }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(400);
     expect(insertMetric).not.toHaveBeenCalled();
   });
 
   it('400s on an unrecognized metricType', async () => {
-    const res = await POST(postReq({ metricType: 'height_cm', value: 180 }), { params: { clientId: 'c-1' } });
+    const res = await POST(postReq({ metricType: 'height_cm', value: 180 }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(400);
     expect(insertMetric).not.toHaveBeenCalled();
   });
 
   it('400s on an out-of-range value (weight_kg > 400)', async () => {
-    const res = await POST(postReq({ metricType: 'weight_kg', value: 401 }), { params: { clientId: 'c-1' } });
+    const res = await POST(postReq({ metricType: 'weight_kg', value: 401 }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(400);
     expect(insertMetric).not.toHaveBeenCalled();
   });
@@ -116,7 +116,7 @@ describe('POST /api/tenant/clients/[clientId]/metrics — guards + validation', 
   it('400s on an unparseable recordedAt', async () => {
     const res = await POST(
       postReq({ metricType: 'weight_kg', value: 80, recordedAt: 'not-a-date' }),
-      { params: { clientId: 'c-1' } },
+      { params: Promise.resolve({ clientId: 'c-1' }) },
     );
     expect(res.status).toBe(400);
     expect(insertMetric).not.toHaveBeenCalled();
@@ -135,7 +135,7 @@ describe('POST /api/tenant/clients/[clientId]/metrics — guards + validation', 
       created_at: '2026-01-01T00:00:00.000Z',
     });
 
-    const res = await POST(postReq({ metricType: 'weight_kg', value: 80 }), { params: { clientId: 'c-1' } });
+    const res = await POST(postReq({ metricType: 'weight_kg', value: 80 }), { params: Promise.resolve({ clientId: 'c-1' }) });
     const json = await res.json();
 
     expect(res.status).toBe(201);
@@ -166,7 +166,7 @@ describe('POST /api/tenant/clients/[clientId]/metrics — recorded_by cannot be 
     // body could send.
     const res = await POST(
       postReq({ metricType: 'weight_kg', value: 80, recordedBy: 'trainee' }),
-      { params: { clientId: 'c-1' } },
+      { params: Promise.resolve({ clientId: 'c-1' }) },
     );
 
     expect(res.status).toBe(201);

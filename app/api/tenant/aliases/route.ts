@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 // invalidate that gym's cached library + its public page immediately (see
 // DECISION.md item 4) rather than waiting out the hour.
 function invalidateTenant(tenant: Tenant) {
-  revalidateTag(`tenant:${tenant.id}`);
+  revalidateTag(`tenant:${tenant.id}`, { expire: 0 });
   revalidatePath(`/g/${tenant.slug}`);
   revalidatePath(`/g/${tenant.slug}/exercises`);
 }

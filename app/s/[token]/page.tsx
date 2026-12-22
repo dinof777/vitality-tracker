@@ -13,7 +13,8 @@ export const dynamic = 'force-dynamic';
 // Public, no-login workout share. Opened from a link or QR a trainer sent. Themed
 // to the gym, runnable, and one tap to SyncroFit (circuit.id = token → feedback
 // correlates to this exact share).
-export default async function SharedWorkout({ params }: { params: { token: string } }) {
+export default async function SharedWorkout(props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   const share = await fetchShareByToken(params.token);
   if (!share) notFound();
   await bumpShareOpens(params.token);
@@ -33,7 +34,7 @@ export default async function SharedWorkout({ params }: { params: { token: strin
     image_url: e.image_url,
     created_at: '',
   }));
-  const h = headers();
+  const h = await headers();
   const host = h.get('host') ?? 'vitality-tracker-mauve.vercel.app';
   const proto = h.get('x-forwarded-proto') ?? (host.includes('localhost') ? 'http' : 'https');
   const origin = `${proto}://${host}`;

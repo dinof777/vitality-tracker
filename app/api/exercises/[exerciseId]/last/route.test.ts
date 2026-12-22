@@ -19,7 +19,7 @@ type SqlOrNull = ReturnType<typeof getSql>;
 const DEVICE = '11111111-2222-4333-8444-555555555555';
 const get = () =>
   GET(new Request('http://x', { headers: { cookie: `${DEVICE_COOKIE}=${DEVICE}` } }), {
-    params: { exerciseId: 'ex-1' },
+    params: Promise.resolve({ exerciseId: 'ex-1' }),
   });
 
 function captureSql(rows: unknown[]) {

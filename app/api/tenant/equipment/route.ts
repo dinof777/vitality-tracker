@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 // potentially tenantLibrary()'s custom_equip_name join — invalidate both for
 // this gym immediately (DECISION.md item 4).
 function invalidateTenant(tenant: Tenant) {
-  revalidateTag(`tenant:${tenant.id}`);
+  revalidateTag(`tenant:${tenant.id}`, { expire: 0 });
   revalidatePath(`/g/${tenant.slug}`);
   revalidatePath(`/g/${tenant.slug}/exercises`);
 }

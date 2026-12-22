@@ -28,7 +28,7 @@ describe('DELETE /api/log/[entryId]', () => {
   it('returns 503 when the database is not configured', async () => {
     vi.mocked(getSql).mockReturnValue(null);
 
-    const res = await DELETE(req(`vt_device=${DEVICE}`), { params: { entryId: 'entry-1' } });
+    const res = await DELETE(req(`vt_device=${DEVICE}`), { params: Promise.resolve({ entryId: 'entry-1' }) });
 
     expect(res.status).toBe(503);
   });
@@ -37,7 +37,7 @@ describe('DELETE /api/log/[entryId]', () => {
     const sql = vi.fn(() => Promise.resolve([]));
     vi.mocked(getSql).mockReturnValue(sql as unknown as SqlOrNull);
 
-    const res = await DELETE(req(), { params: { entryId: 'entry-123' } });
+    const res = await DELETE(req(), { params: Promise.resolve({ entryId: 'entry-123' }) });
 
     expect(res.status).toBe(404);
     expect(sql).not.toHaveBeenCalled();
@@ -47,7 +47,7 @@ describe('DELETE /api/log/[entryId]', () => {
     const sql = vi.fn(() => Promise.resolve([]));
     vi.mocked(getSql).mockReturnValue(sql as unknown as SqlOrNull);
 
-    const res = await DELETE(req("vt_device=' or 1=1 --"), { params: { entryId: 'entry-123' } });
+    const res = await DELETE(req("vt_device=' or 1=1 --"), { params: Promise.resolve({ entryId: 'entry-123' }) });
 
     expect(res.status).toBe(404);
     expect(sql).not.toHaveBeenCalled();
@@ -61,7 +61,7 @@ describe('DELETE /api/log/[entryId]', () => {
     });
     vi.mocked(getSql).mockReturnValue(sql as unknown as SqlOrNull);
 
-    const res = await DELETE(req(`vt_device=${DEVICE}`), { params: { entryId: 'entry-123' } });
+    const res = await DELETE(req(`vt_device=${DEVICE}`), { params: Promise.resolve({ entryId: 'entry-123' }) });
     const json = await res.json();
 
     expect(res.status).toBe(200);
@@ -77,7 +77,7 @@ describe('DELETE /api/log/[entryId]', () => {
     const sql = vi.fn(() => Promise.reject(new Error('boom')));
     vi.mocked(getSql).mockReturnValue(sql as unknown as SqlOrNull);
 
-    const res = await DELETE(req(`vt_device=${DEVICE}`), { params: { entryId: 'entry-123' } });
+    const res = await DELETE(req(`vt_device=${DEVICE}`), { params: Promise.resolve({ entryId: 'entry-123' }) });
     const json = await res.json();
 
     expect(res.status).toBe(500);

@@ -8,7 +8,8 @@ import type { Branding } from '@/lib/tenant';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req: Request, { params }: { params: { slug: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const sql = getSql();
   if (!sql) return NextResponse.json({ error: 'No database' }, { status: 500 });
   const rows = await sql`select slug, name, branding, plan from tenants where slug = ${params.slug} limit 1`;
@@ -18,7 +19,8 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
 
 const ALLOWED: (keyof Branding)[] = ['brandName', 'logoUrl', 'accent', 'accentPress', 'onAccent', 'background', 'surface'];
 
-export async function PATCH(req: Request, { params }: { params: { slug: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const sql = getSql();
   if (!sql) return NextResponse.json({ error: 'No database' }, { status: 500 });
 
@@ -56,7 +58,7 @@ export async function PATCH(req: Request, { params }: { params: { slug: string }
   // Branding feeds fetchTenantBySlug (lib/tenant.ts), cached per-slug for an
   // hour — without this the gym's own branding edit wouldn't show on their
   // public page until the window lapsed. See DECISION.md item 4.
-  revalidateTag(`tenant-slug:${params.slug}`);
+  revalidateTag(`tenant-slug:${params.slug}`, { expire: 0 });
   revalidatePath(`/g/${params.slug}`);
   revalidatePath(`/g/${params.slug}/exercises`);
 

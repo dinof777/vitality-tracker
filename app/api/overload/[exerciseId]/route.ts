@@ -10,10 +10,8 @@ export const dynamic = 'force-dynamic';
 // Scoped to the calling device: unscoped, this plotted every visitor's weights
 // blended into one line, which is worse than useless — it reads as your own
 // progress.
-export async function GET(
-  req: Request,
-  { params }: { params: { exerciseId: string } },
-) {
+export async function GET(req: Request, props: { params: Promise<{ exerciseId: string }> }) {
+  const params = await props.params;
   const sql = getSql();
   if (!sql) {
     return NextResponse.json({ error: 'Database not configured', history: [] }, { status: 503 });

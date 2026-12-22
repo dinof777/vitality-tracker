@@ -25,7 +25,7 @@ function parseKind(value: string | null): TermKind | null {
 // can end up in tenantLibrary()'s tags/muscle_group columns. Invalidate this
 // gym's cache + public pages immediately (DECISION.md item 4).
 function invalidateTenant(tenant: Tenant) {
-  revalidateTag(`tenant:${tenant.id}`);
+  revalidateTag(`tenant:${tenant.id}`, { expire: 0 });
   revalidatePath(`/g/${tenant.slug}`);
   revalidatePath(`/g/${tenant.slug}/exercises`);
 }

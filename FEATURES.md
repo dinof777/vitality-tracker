@@ -164,4 +164,4 @@ Inventory of what is in the tree today. One line each: name, what it does, file 
 - **Next.js** — framework config. `next.config.mjs`
 - **TypeScript** — compiler config. `tsconfig.json`
 - **Vitest** — test runner config. `vitest.config.ts`
-- **ESLint** — lint config. `.eslintrc.json`
+- **ESLint** — lint config. `eslint.config.mjs`

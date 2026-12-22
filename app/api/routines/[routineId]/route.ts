@@ -10,10 +10,8 @@ export const dynamic = 'force-dynamic';
 
 // GET /api/routines/[routineId] — one of this device's routines, with its
 // ordered exercises.
-export async function GET(
-  req: Request,
-  { params }: { params: { routineId: string } },
-) {
+export async function GET(req: Request, props: { params: Promise<{ routineId: string }> }) {
+  const params = await props.params;
   const sql = getSql();
   if (!sql) return NextResponse.json({ error: 'Database not configured', routine: null }, { status: 503 });
   const deviceId = readDeviceId(req);
@@ -57,10 +55,8 @@ export async function GET(
 // its AMRAP/EMOM minute caps. Every field is optional and independently
 // settable — unset fields are left untouched via coalesce, so e.g. flipping
 // the workout style doesn't clobber `favorite`.
-export async function PATCH(
-  req: Request,
-  { params }: { params: { routineId: string } },
-) {
+export async function PATCH(req: Request, props: { params: Promise<{ routineId: string }> }) {
+  const params = await props.params;
   const sql = getSql();
   if (!sql) return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
   let body: {
@@ -96,10 +92,8 @@ export async function PATCH(
 }
 
 // DELETE /api/routines/[routineId] — remove a routine (cascades its exercises).
-export async function DELETE(
-  req: Request,
-  { params }: { params: { routineId: string } },
-) {
+export async function DELETE(req: Request, props: { params: Promise<{ routineId: string }> }) {
+  const params = await props.params;
   const sql = getSql();
   if (!sql) return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
   const deviceId = readDeviceId(req);

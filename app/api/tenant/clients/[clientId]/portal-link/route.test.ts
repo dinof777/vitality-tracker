@@ -35,7 +35,7 @@ describe('POST /api/tenant/clients/[clientId]/portal-link — guards', () => {
   it('403s when there is no gym for this account, and never touches the DB adapter', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(null);
 
-    const res = await POST(req({ consent: true }), { params: { clientId: 'c-1' } });
+    const res = await POST(req({ consent: true }), { params: Promise.resolve({ clientId: 'c-1' }) });
 
     expect(res.status).toBe(403);
     expect(authorizeClient).not.toHaveBeenCalled();
@@ -46,7 +46,7 @@ describe('POST /api/tenant/clients/[clientId]/portal-link — guards', () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(authorizeClient).mockResolvedValue(null);
 
-    const res = await POST(req({ consent: true }), { params: { clientId: 'c-1' } });
+    const res = await POST(req({ consent: true }), { params: Promise.resolve({ clientId: 'c-1' }) });
 
     expect(res.status).toBe(404);
     expect(issuePortalLink).not.toHaveBeenCalled();
@@ -56,7 +56,7 @@ describe('POST /api/tenant/clients/[clientId]/portal-link — guards', () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(authorizeClient).mockResolvedValue(client);
 
-    const res = await POST(new Request('http://x', { method: 'POST', body: '{not json' }), { params: { clientId: 'c-1' } });
+    const res = await POST(new Request('http://x', { method: 'POST', body: '{not json' }), { params: Promise.resolve({ clientId: 'c-1' }) });
 
     expect(res.status).toBe(400);
     expect(issuePortalLink).not.toHaveBeenCalled();
@@ -70,13 +70,13 @@ describe('POST /api/tenant/clients/[clientId]/portal-link — consent gate (the 
   });
 
   it('400s and NEVER calls issuePortalLink when consent is absent from the body', async () => {
-    const res = await POST(req({}), { params: { clientId: 'c-1' } });
+    const res = await POST(req({}), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(400);
     expect(issuePortalLink).not.toHaveBeenCalled();
   });
 
   it('400s and NEVER calls issuePortalLink when consent is explicitly false', async () => {
-    const res = await POST(req({ consent: false }), { params: { clientId: 'c-1' } });
+    const res = await POST(req({ consent: false }), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(400);
     expect(issuePortalLink).not.toHaveBeenCalled();
   });
@@ -86,7 +86,7 @@ describe('POST /api/tenant/clients/[clientId]/portal-link — consent gate (the 
     // sending the string "true" and getting waved through.
     for (const sneaky of ['true', 1, 'yes']) {
       vi.mocked(issuePortalLink).mockClear();
-      const res = await POST(req({ consent: sneaky }), { params: { clientId: 'c-1' } });
+      const res = await POST(req({ consent: sneaky }), { params: Promise.resolve({ clientId: 'c-1' }) });
       expect(res.status).toBe(400);
       expect(issuePortalLink).not.toHaveBeenCalled();
     }
@@ -99,7 +99,7 @@ describe('POST /api/tenant/clients/[clientId]/portal-link — consent gate (the 
       portal_consent_at: '2026-01-01T00:00:00.000Z',
     });
 
-    const res = await POST(req({ consent: true }), { params: { clientId: 'c-1' } });
+    const res = await POST(req({ consent: true }), { params: Promise.resolve({ clientId: 'c-1' }) });
     const json = await res.json();
 
     expect(res.status).toBe(201);
@@ -111,7 +111,7 @@ describe('POST /api/tenant/clients/[clientId]/portal-link — consent gate (the 
 describe('DELETE /api/tenant/clients/[clientId]/portal-link', () => {
   it('403s when there is no gym for this account', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(null);
-    const res = await DELETE(new Request('http://x'), { params: { clientId: 'c-1' } });
+    const res = await DELETE(new Request('http://x'), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(403);
     expect(revokePortalLink).not.toHaveBeenCalled();
   });
@@ -119,7 +119,7 @@ describe('DELETE /api/tenant/clients/[clientId]/portal-link', () => {
   it('404s when the client does not authorize', async () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(authorizeClient).mockResolvedValue(null);
-    const res = await DELETE(new Request('http://x'), { params: { clientId: 'c-1' } });
+    const res = await DELETE(new Request('http://x'), { params: Promise.resolve({ clientId: 'c-1' }) });
     expect(res.status).toBe(404);
     expect(revokePortalLink).not.toHaveBeenCalled();
   });
@@ -128,7 +128,7 @@ describe('DELETE /api/tenant/clients/[clientId]/portal-link', () => {
     vi.mocked(currentTrainer).mockResolvedValue(trainer);
     vi.mocked(authorizeClient).mockResolvedValue(client);
 
-    const res = await DELETE(new Request('http://x'), { params: { clientId: 'c-1' } });
+    const res = await DELETE(new Request('http://x'), { params: Promise.resolve({ clientId: 'c-1' }) });
     const json = await res.json();
 
     expect(res.status).toBe(200);

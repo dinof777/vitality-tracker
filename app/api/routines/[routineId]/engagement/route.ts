@@ -6,7 +6,8 @@ export const dynamic = 'force-dynamic';
 
 // SyncroFit engagement for this routine. circuit_id on the events equals the
 // routine id (see lib/syncrofit.ts → syncrofitRunUrlFromRoutine), so we key on it.
-export async function GET(_req: Request, { params }: { params: { routineId: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ routineId: string }> }) {
+  const params = await props.params;
   const [summary, recent] = await Promise.all([
     circuitEngagement(params.routineId),
     recentCircuitEvents(params.routineId, 12),

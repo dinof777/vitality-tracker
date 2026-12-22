@@ -17,7 +17,8 @@ export const dynamic = 'force-dynamic';
 
 // One saved workout: run it, share it, print it as a PDF with a QR, or drop it
 // on your website. Everything a trainer wants to do with a workout they built.
-export default async function WorkoutDetail({ params }: { params: { id: string } }) {
+export default async function WorkoutDetail(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const t = await currentTrainer();
   if (!t) notFound();
 
@@ -34,7 +35,7 @@ export default async function WorkoutDetail({ params }: { params: { id: string }
   const { exercises, params: wp } = workout.payload;
   const gym = t.tenant.branding.brandName ?? t.tenant.name;
 
-  const h = headers();
+  const h = await headers();
   const host = h.get('host') ?? 'vitality-tracker-mauve.vercel.app';
   const proto = h.get('x-forwarded-proto') ?? (host.includes('localhost') ? 'http' : 'https');
 

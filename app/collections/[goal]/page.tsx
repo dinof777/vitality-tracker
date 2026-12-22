@@ -13,12 +13,14 @@ export function generateStaticParams() {
   return [...tagsInCategory('goal'), ...tagsInCategory('area')].map((t) => ({ goal: t.id }));
 }
 
-export function generateMetadata({ params }: { params: { goal: string } }) {
+export async function generateMetadata(props: { params: Promise<{ goal: string }> }) {
+  const params = await props.params;
   const known = [...tagsInCategory('goal'), ...tagsInCategory('area')].some((t) => t.id === params.goal);
   return known ? pageMeta(`/collections/${params.goal}`) : {};
 }
 
-export default function Collection({ params }: { params: { goal: string } }) {
+export default async function Collection(props: { params: Promise<{ goal: string }> }) {
+  const params = await props.params;
   const goal = TAG_BY_ID[params.goal];
   if (!goal || (goal.category !== 'goal' && goal.category !== 'area')) notFound();
 

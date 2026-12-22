@@ -37,7 +37,8 @@ function relativeDate(iso: string | null): string {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-export default async function TraineePortal({ params }: { params: { token: string } }) {
+export default async function TraineePortal(props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   const data = await fetchPortalData(params.token);
   if (!data) notFound();
 

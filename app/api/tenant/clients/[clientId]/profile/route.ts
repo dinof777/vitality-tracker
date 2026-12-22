@@ -10,7 +10,8 @@ export const dynamic = 'force-dynamic';
 // Trainer-entered enrichment for one client: goals, home equipment, notes,
 // height, goal weight. `notes` is trainer-private — see the read-side note in
 // ../route.ts. Same tenant/owner guard as every other clients route.
-export async function PUT(req: Request, { params }: { params: { clientId: string } }) {
+export async function PUT(req: Request, props: { params: Promise<{ clientId: string }> }) {
+  const params = await props.params;
   const t = await currentTrainer();
   if (!t) return NextResponse.json({ error: 'No gym for this account.' }, { status: 403 });
 
