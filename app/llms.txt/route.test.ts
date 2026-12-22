@@ -27,7 +27,7 @@ function linkedPaths(text: string): string[] {
   const urls = text.match(/https?:\/\/[^\s)]+/g) ?? [];
   return urls
     .filter((u) => u.startsWith(SITE_URL))
-    .map((u) => new URL(u).pathname);
+    .map((u) => new URL(u).pathname.replace(/\.md$/, ''));
 }
 
 describe('/llms.txt lists exactly the gyms that are actually live', () => {

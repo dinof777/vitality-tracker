@@ -10,6 +10,11 @@ routes, tables, or integrations change.
   Postgres · Clerk (auth) · Vercel (hosting) · mobile-first PWA (`max-w-md`)
 - **Repo:** dinof777/vitality-tracker
 
+## Who it serves
+
+Anyone who trains, anywhere: it is an online app with no single town or region. Live Elevated Pro is for personal
+trainers, boutique gyms, studios and online coaches.
+
 ## Two products, one codebase
 
 1. **The training app** — the original single-user workout PWA (public, no login).
@@ -58,7 +63,8 @@ routes, tables, or integrations change.
 | `/g/<slug>/poster` | Print-ready QR poster for the front desk/wall. `?layout=poster` (default, portrait, one page) or `?layout=handout` (landscape, 2-up per sheet). Own light "paper" surface (DESIGN.md §9), not the dark app theme — public, no auth gate |
 
 ### Infra
-`/llms.txt` (dynamic), `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`.
+`/llms.txt`, `/<page>.md` (both from the public page list in `lib/ai-pages.ts`; add a new public page there and in
+`lib/ai-links.mjs`), `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`.
 
 ---
 

@@ -65,6 +65,8 @@ export const TENANT_SURFACES = {
 
 export type TenantSurface = keyof typeof TENANT_SURFACES;
 
+const PATHS = { home: '', exercises: '/exercises', build: '/build', poster: '/poster' } as const;
+
 /**
  * The gym's display name for `slug`. The tenants table is the source of truth;
  * `showcaseTenantName` (the shared directory) is the fallback when the DB is
@@ -92,6 +94,10 @@ export async function tenantMetadata(slug: string, surface: TenantSurface): Prom
     title,
     description,
     applicationName: gym,
+    // Branding is a sign-in screen, so it has no public address or Markdown copy.
+    ...(surface === 'branding'
+      ? {}
+      : { alternates: { canonical: `/g/${slug}${PATHS[surface]}`, types: { 'text/markdown': `/g/${slug}${PATHS[surface]}.md` } } }),
     openGraph: { title, description, siteName: gym, url: `/g/${slug}` },
     twitter: { card: 'summary', title, description },
     appleWebApp: { title: gym },

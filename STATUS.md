@@ -42,6 +42,17 @@ is the real, short list of loose ends.
 
 ---
 
+## Found while adding the AI-readable pages (2026-12-22), not fixed
+
+| # | Item | What to do |
+|---|---|---|
+| A1 | [MAJOR] Both demo links on `/pro` ("See a live demo" and the footer "Demo") go to `/g/vitality`, which answers 410 "This demo is offline." | Point them at `/g/ironforge` (`app/pro/page.tsx`). |
+| A2 | [MAJOR] `/pro` and `/onboarding` name `liveelevatedpro.app/g/yourgym` as a gym's address. That domain is not attached to the Vercel project; gyms live at `liveelevated.fit/g/<slug>`. The Markdown copy of `/pro` leaves those lines out. | Correct the address in `lib/marketing-copy.ts` and `app/onboarding/page.tsx`. |
+| A3 | [MAJOR] GitHub reports 64 dependency vulnerabilities on `main` (5 critical, 27 high). | Review the Dependabot alerts and upgrade. |
+| A4 | [MINOR] The server HTML of `/`, `/plan` and `/build` has no heading or text: they render in the browser only, so a crawler that runs no scripts sees an empty page. | Render the marketing view of `/` on the server. |
+
+---
+
 ## In flight — owner named
 
 ### [2026-10-10] Per-visitor data separation — built, awaiting merge AND a database change
