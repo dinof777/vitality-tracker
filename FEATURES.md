@@ -6,7 +6,7 @@ Inventory of what is in the tree today. One line each: name, what it does, file 
 
 - **Home** (`/`) — marketing until a profile exists, then the workout home. `app/page.tsx`, `components/home/HomeScreen.tsx`
 - **Welcome** (`/welcome`) — standalone consumer marketing page. `app/welcome/page.tsx`
-- **Pro** (`/pro`) — trainer and gym marketing page. `app/pro/page.tsx`
+- **Pro** (`/pro`) — trainer and gym marketing page; its demo links open the first live showcase gym. `app/pro/page.tsx`, `lib/tenant-directory.ts`
 - **Setup** (`/setup`) — profile wizard for goal, focus, equipment, and intensity. `app/setup/page.tsx`
 - **Build** (`/build`) — pick exercises, then run the session or save a routine. `app/build/page.tsx`
 - **Log** (`/log`) — redirects to a fresh active session. `app/log/page.tsx`

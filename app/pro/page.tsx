@@ -12,11 +12,14 @@ import {
   PRO_HOW_IT_WORKS,
   PRO_FAQ,
 } from '@/lib/marketing-copy';
+import { liveShowcaseTenants } from '@/lib/tenant-directory';
 
 // Counts come from the library module itself — the same source /llms.txt reads,
 // so marketing copy can never drift from what's actually shipped.
 const EXERCISES = SAMPLE_EXERCISES.length;
 const EQUIP = EQUIPMENT_ORDER.length;
+// Read from the tenant directory so the demo links never point at a retired gym.
+const DEMO_HREF = `/g/${liveShowcaseTenants()[0].slug}`;
 
 // A branded phone mock — a gym's app in THEIR colors (orange here), to show the
 // white-label visually. The screen uses its own accent via CSS vars.
@@ -100,7 +103,7 @@ export default function ProLanding() {
               <Link href="/sign-up" className="flex h-13 w-full items-center justify-center rounded-md bg-accent px-7 py-3 text-label text-on-accent transition active:scale-[0.98] sm:w-auto">
                 Create your gym — free
               </Link>
-              <Link href="/g/vitality" className="flex h-13 w-full items-center justify-center rounded-md border border-border px-7 py-3 text-label text-text-primary transition hover:bg-surface sm:w-auto">
+              <Link href={DEMO_HREF} className="flex h-13 w-full items-center justify-center rounded-md border border-border px-7 py-3 text-label text-text-primary transition hover:bg-surface sm:w-auto">
                 See a live demo →
               </Link>
             </motion.div>
@@ -353,7 +356,7 @@ export default function ProLanding() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-caption text-text-faint sm:flex-row">
           <span>Live Elevated Pro</span>
           <nav className="flex gap-4">
-            <Link href="/g/vitality" className="hover:text-text-muted">Demo</Link>
+            <Link href={DEMO_HREF} className="hover:text-text-muted">Demo</Link>
             <Link href="/sign-in" className="hover:text-text-muted">Sign in</Link>
             <Link href="/sign-up" className="hover:text-text-muted">Start free</Link>
           </nav>
